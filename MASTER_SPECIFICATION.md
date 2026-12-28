@@ -257,7 +257,7 @@ Personality: Friendly, cautious and protective.
 Element: Ember
 Role: Aggressive / Fast
 
-A small fox-like creature with glowing ember markings, a fiery tail and a lively personality.
+A small horned creature of cracked black rock with molten light in the gaps, a fiery tail and a lively personality.
 
 Personality: Brave, energetic and competitive.
 
