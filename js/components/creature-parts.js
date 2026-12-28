@@ -1,7 +1,7 @@
 /** Small pieces shared by every place a creature is shown. */
 import { ABILITY_SLOTS, getAbility, TARGETS } from '../data/abilities.js';
 import { ATTRIBUTES, ELEMENTS, MAX_RARITY_RANK, RARITIES, ROLES } from '../data/elements.js';
-import { GAP_PER_DAMAGE, MAX_HEALTH, MIN_DAMAGE } from '../systems/battle-rules.js';
+import { GAP_PER_DAMAGE, MIN_DAMAGE } from '../systems/battle-rules.js';
 import { clampPercent } from '../utils/formatting.js';
 import { assetUrl, html } from '../utils/dom.js';
 import { icon } from './icons.js';
@@ -43,7 +43,7 @@ export const moveFacts = (ability) => html`${moveEffects(ability).map(({ label, 
   <span>${TARGETS[ability.target]}</span>${ability.energy ? html`<span>${ability.energy} energy</span>` : ''}`;
 
 /** The damage rule in words. The numbers come from the rule itself. */
-export const damageRule = () => html`<p class="hint">Every Relic has ${MAX_HEALTH} health. An attack takes its power from the target's health,
+export const damageRule = () => html`<p class="hint">An attack takes its power from the target's health,
   with 1 more for every ${GAP_PER_DAMAGE} points the attacker's attack is above the target's defence, and 1 less for every ${GAP_PER_DAMAGE} below. A hit always takes at least ${MIN_DAMAGE}. Passives have no effect in battles yet.</p>`;
 
 export const abilityList = (abilityIds) => html`

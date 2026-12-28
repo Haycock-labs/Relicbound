@@ -35,9 +35,9 @@ export const ROLES = Object.freeze({
   defender: 'Defender', support: 'Support', striker: 'Striker', swift: 'Swift', disruptor: 'Disruptor', tactician: 'Tactician',
 });
 
-/** Base attributes at level 1. `max` is the top of the scale when drawn as a line. Health is the same for every creature. */
+/** Base attributes at level 1. `max` is the top of the scale when drawn as a line. Health sets a creature's size, and its energy cost follows. */
 export const ATTRIBUTES = Object.freeze([
-  { id: 'health', name: 'Health', max: 10 },
+  { id: 'health', name: 'Health', max: 15 },
   { id: 'attack', name: 'Attack', max: 10 },
   { id: 'defence', name: 'Defence', max: 10 },
   { id: 'speed', name: 'Speed', max: 10 },

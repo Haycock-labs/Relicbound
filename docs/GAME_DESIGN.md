@@ -26,7 +26,7 @@ The specification does not settle these. Each is easy to change.
 | The Society lends any creature the player has met, so someone with one bonded creature still has a full deck. Every Common can be borrowed from the start | `js/systems/battle/roster.js` |
 | Seeing a creature on the table in battle counts as meeting it, win or lose | `js/systems/battle/roster.js` |
 | The six opponents, their names, decks and order | `js/data/opponents.js` |
-| 20 health for a Keeper, hand and table sizes, energy each turn, and what creatures cost | `js/systems/battle/engine.js` |
+| 25 health for a Keeper, the Veil's extra energy after a loss, hand and table sizes, energy each turn, and what creatures cost | `js/systems/battle/engine.js` |
 | The eight charms, one of each in every deck | `js/data/charms.js` |
 | Starters evolve at level 16 | `js/data/creatures/starters.js` |
 | Potkin, a Common, evolves into Topiarch at level 18 | `js/data/creatures/cute.js` |

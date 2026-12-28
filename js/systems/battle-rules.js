@@ -4,11 +4,9 @@
  * docs/BATTLE_SYSTEM.md explains the choices.
  */
 
-/** Every creature has the same health, so an attack's power means the same thing against all of them. */
-export const MAX_HEALTH = 10;
 /** Each full step between attack and defence moves the damage by one. */
 export const GAP_PER_DAMAGE = 3;
-/** Every hit does something, and no creature falls to a single hit from full health. */
+/** Every hit does something, and none can take a large creature out at once. */
 export const MIN_DAMAGE = 1;
 export const MAX_DAMAGE = 6;
 /** Taken off each attack made by a dazzled creature. */

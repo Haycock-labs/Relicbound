@@ -7,7 +7,7 @@
  * target    who can be chosen: enemy, ally (includes itself), self, enemies, allies, area
  * range     how far it reached on the old grid. Card battles do not use it, or step
  * effects   list of { type: damage | heal | shield | status | push | step, ... }
- *           power is counted in health, and every creature has 10
+ *           power is counted in health. Creatures have from 4 to 15
  * energy    cost to use, from the energy the Keeper has each turn
  * animation, vfx     names the 3D and effects layers will look up
  * upgrades  filled in by Phase 5
@@ -55,7 +55,7 @@ export const ABILITIES = Object.freeze([
   passive('verdant', 'soft-landing', 'Soft Landing', 'The first blow it takes in each battle is cushioned by moss.'),
   passive('verdant', 'evergreen', 'Evergreen', 'Recovers a little health whenever it ends a turn without moving.'),
   basic('verdant', 'trowel-tap', 'Trowel Tap', 'Digs at your shoelaces until you move.', 1, 2),
-  basic('verdant', 'shear-claw', 'Shear Claw', 'Blades that were left in the hedge, and that the hedge kept.', 1, 2),
+  basic('verdant', 'shear-claw', 'Shear Claw', 'Blades that were left in the hedge, and that the hedge kept.', 1, 3),
   basic('verdant', 'damp-patch', 'Damp Patch', 'It was not there when you sat down.', 2, 2),
   active('verdant', 'plant-ahead', 'Plant Ahead', 'Buries something small. You will find out later.', 'enemy', 4, 2, damage(4), status('rooted', 1)),
   active('verdant', 'hard-prune', 'Hard Prune', 'Cuts its target back to the wood.', 'enemy', 2, 3, damage(5)),
@@ -64,7 +64,7 @@ export const ABILITIES = Object.freeze([
   passive('verdant', 'rising-damp', 'Rising Damp', 'Enemies that start a turn beside it lose a little health.'),
 
   basic('ember', 'spark-nip', 'Spark Nip', 'A small bite that keeps on burning.', 1, 2),
-  basic('ember', 'grate-bite', 'Grate Bite', 'Closes its jaw. The fire bars do the rest.', 1, 2),
+  basic('ember', 'grate-bite', 'Grate Bite', 'Closes its jaw. The fire bars do the rest.', 1, 3),
   active('ember', 'ember-dash', 'Ember Dash', 'Darts past its target and leaves a line of sparks.', 'enemy', 3, 2, step(2), damage(4)),
   active('ember', 'kiln-rush', 'Kiln Rush', 'Charges with every rib alight.', 'enemy', 3, 3, step(2), damage(5)),
   active('ember', 'slag-breath', 'Slag Breath', 'Opens the grate and lets the furnace out.', 'area', 3, 3, damage(2), status('burning', 1)),
@@ -75,24 +75,24 @@ export const ABILITIES = Object.freeze([
   passive('ember', 'warm-air', 'Warm Air', 'Moves over obstacles, and over anyone standing in the way.'),
 
   basic('umbral', 'dusk-flit', 'Dusk Flit', 'Slips through your shadow and out the other side.', 2, 2),
-  basic('umbral', 'cold-hand', 'Cold Hand', 'It only touches your sleeve.', 2, 2),
+  basic('umbral', 'cold-hand', 'Cold Hand', 'It only touches your sleeve.', 2, 3),
   active('umbral', 'lights-out', 'Lights Out', 'Every lamp nearby goes off at once.', 'area', 3, 2, damage(2), status('dazzled', 1)),
   active('umbral', 'falling-dark', 'Falling Dark', 'Folds its wings and becomes the night coming down.', 'enemy', 4, 3, step(3), damage(5)),
   active('umbral', 'borrowed-breath', 'Borrowed Breath', 'Takes a little life, and means to give it back.', 'enemy', 3, 3, damage(3), heal(2)),
   passive('umbral', 'night-eyes', 'Night Eyes', 'Cannot be dazzled.'),
   passive('umbral', 'last-candle', 'Last Candle', 'Healing is weaker for every enemy standing beside it.'),
-  basic('umbral', 'iron-hoof', 'Iron Hoof', 'You hear it after it lands.', 1, 2),
+  basic('umbral', 'iron-hoof', 'Iron Hoof', 'You hear it after it lands.', 1, 3),
   active('umbral', 'last-fare', 'Last Fare', 'Pulls up beside you with the door already open.', 'enemy', 5, 3, step(4), damage(5)),
   passive('umbral', 'meter-running', 'Meter Running', 'Hits harder for each tile it has moved this turn.'),
 
   basic('tidal', 'splash-hello', 'Splash Hello', 'It only wanted to say hello.', 2, 3),
-  basic('tidal', 'grate-snap', 'Drain Snap', 'You were standing too close.', 1, 2),
+  basic('tidal', 'grate-snap', 'Drain Snap', 'You were standing too close.', 1, 3),
   active('tidal', 'ripple-ward', 'Ripple Ward', 'Rings of water turn a blow aside.', 'ally', 3, 3, shield(3)),
   active('tidal', 'swallow-whole', 'Swallow Whole', 'The street goes quiet, and then there is less street.', 'enemy', 1, 3, damage(5)),
   passive('tidal', 'puddle-jump', 'Puddle Jump', 'Water never slows it down.'),
   passive('tidal', 'rising-water', 'Rising Water', 'Grows stronger each time an ally or enemy falls.'),
   basic('tidal', 'drip-flick', 'Drip Flick', 'Shakes itself dry, in your direction.', 2, 3),
-  basic('tidal', 'anchor-drag', 'Anchor Drag', 'The chain goes tight first.', 2, 2),
+  basic('tidal', 'anchor-drag', 'Anchor Drag', 'The chain goes tight first.', 2, 3),
   active('tidal', 'room-under-here', 'Room Under Here', 'Opens all the way and makes space for one more.', 'ally', 2, 2, shield(3)),
   active('tidal', 'all-hands', 'All Hands', 'Every porthole opens, and something reaches out of each one.', 'area', 2, 3, damage(3), status('rooted', 1)),
   passive('tidal', 'waterproof', 'Waterproof', 'Cannot be set burning.'),
@@ -106,7 +106,7 @@ export const ABILITIES = Object.freeze([
   passive('volt', 'on-the-hour', 'On the Hour', 'Gains extra energy every third turn.'),
   basic('volt', 'crackle-peck', 'Crackle Peck', 'Mostly static, with a beak in the middle.', 2, 2),
   basic('volt', 'receiver-swing', 'Receiver Swing', 'Hangs up on you, hard.', 2, 3),
-  basic('volt', 'hook-strike', 'Hook Strike', 'It was holding still. Then it was not.', 2, 2),
+  basic('volt', 'hook-strike', 'Hook Strike', 'It was holding still. Then it was not.', 2, 3),
   active('volt', 'crossed-lines', 'Crossed Lines', 'Plays two arguments at once until nobody can think.', 'area', 3, 3, damage(2), status('silenced', 1)),
   active('volt', 'call-home', 'Call Home', 'Puts you through to somebody who is glad you rang.', 'ally', 5, 3, heal(3)),
   active('volt', 'magnet-off', 'Magnet Off', 'It lets go. That is the dangerous part.', 'area', 3, 3, damage(3)),
@@ -115,7 +115,7 @@ export const ABILITIES = Object.freeze([
   passive('volt', 'dead-still', 'Dead Still', 'Harder to hit until it makes its first attack.'),
 
   basic('lumen', 'glint', 'Glint', 'A flash of light, straight to the eyes.', 3, 3),
-  basic('lumen', 'waking-strike', 'Waking Strike', 'It has not opened its eyes yet.', 2, 2),
+  basic('lumen', 'waking-strike', 'Waking Strike', 'It has not opened its eyes yet.', 2, 3),
   active('lumen', 'light-left-on', 'Light Left On', 'A lit window, so you can find your way back.', 'ally', 4, 3, heal(3)),
   active('lumen', 'stained-light', 'Stained Light', 'Turns its shell to the sun and picks a colour for you.', 'enemies', 5, 3, damage(2)),
   active('lumen', 'fault-line', 'Fault Line', 'The ground splits, and there is morning underneath.', 'area', 5, 3, damage(3)),
@@ -126,15 +126,15 @@ export const ABILITIES = Object.freeze([
   active('lumen', 'pool-of-light', 'Pool of Light', 'Stand inside it. Nothing else will.', 'allies', 5, 3, shield(1), heal(1)),
   passive('lumen', 'dusk-till-dawn', 'Dusk till Dawn', 'Its light grows a little stronger each round, up to the fifth.'),
 
-  basic('neutral', 'kerb-roll', 'Kerb Roll', 'Tucks in and rolls downhill. There is always a downhill.', 2, 2),
+  basic('neutral', 'kerb-roll', 'Kerb Roll', 'Tucks in and rolls downhill. There is always a downhill.', 2, 3),
   basic('neutral', 'low-note', 'Low Note', 'You feel it in your teeth.', 3, 3),
-  basic('neutral', 'brick-fist', 'Brick Fist', 'Two storeys of it.', 1, 2),
+  basic('neutral', 'brick-fist', 'Brick Fist', 'Two storeys of it.', 1, 4),
   active('neutral', 'make-way', 'Make Way', 'Keeps walking. It is up to you to step aside.', 'enemy', 1, 2, damage(4), push(2)),
   active('neutral', 'soundless-toll', 'Soundless Toll', 'A note nobody hears, and everybody feels better for.', 'allies', 5, 3, heal(2)),
   active('neutral', 'eviction', 'Eviction', 'You no longer live here.', 'enemy', 2, 3, damage(4), push(2)),
   passive('neutral', 'load-bearing', 'Load Bearing', 'Takes part of every blow aimed at an ally beside it.'),
   passive('neutral', 'quiet-room', 'Quiet Room', 'Enemies beside it pay one more energy for special moves.'),
-  basic('neutral', 'key-scratch', 'Key Scratch', 'Down the whole length of the paintwork.', 1, 2),
+  basic('neutral', 'key-scratch', 'Key Scratch', 'Down the whole length of the paintwork.', 1, 3),
   active('neutral', 'skeleton-key', 'Skeleton Key', 'There is a way in. There always is.', 'enemy', 2, 3, damage(5)),
   passive('neutral', 'spare-key', 'Spare Key', 'Cannot be rooted.'),
 ]);

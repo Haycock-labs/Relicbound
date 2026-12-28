@@ -3,7 +3,7 @@
  * score the table that results, and take the best. It never looks at the player's hand or at either deck.
  */
 import { getCreature } from '../../data/creatures.js';
-import { act, canAttack, canBlock, creatureCost, findOnTable, hitFor, needsTarget, playBlocked, specialBlocked, targetsFor } from './engine.js';
+import { act, canAttack, canBlock, creatureCost, findOnTable, fullHealth, hitFor, needsTarget, playBlocked, specialBlocked, targetsFor } from './engine.js';
 
 /**
  * specials  whether it uses special moves
@@ -22,7 +22,7 @@ const keeperWorth = (health) => (health <= 0 ? -200 : health + (health < 10 ? (h
 function creatureWorth(card) {
   if (card.health <= 0) return 0;
   const hindered = Object.values(card.statuses).reduce((sum, turns) => sum + turns, 0);
-  return 1 + creatureCost(getCreature(card.id)) * (0.6 + 0.09 * card.health) + card.shield * 0.35 - hindered * 0.5;
+  return 1 + creatureCost(getCreature(card.id)) * (0.6 + 0.9 * card.health / fullHealth(card)) + card.shield * 0.35 - hindered * 0.5;
 }
 
 /** What the other side's creatures could do to this Keeper next turn, less what is awake to block. */

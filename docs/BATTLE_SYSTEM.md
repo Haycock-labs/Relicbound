@@ -2,14 +2,15 @@
 
 Battles are a card game for one player against computer opponents. Element advantages and passives are still to come.
 
-Luke made two decisions on 28 December 2026 that replace parts of the Master Specification:
+Luke made these decisions on 28 December 2026. They replace parts of the Master Specification:
 
-- 10 health on every creature, and one or two attacks each with a power sized against it. That replaces 3.7 and 3.8.
-- A full card game instead of the 5 × 5 grid. That replaces 6.2 to 6.4. The rules, names and cards are Relicbound's own.
+- One or two attacks for each creature, with a power sized against health. That replaces the two active abilities in 3.8.
+- Each creature has its own health. An earlier rule gave all of them 10.
+- A full card game instead of the 5 × 5 grid. That replaces 6.2 to 6.4. The rules, names and cards are Relicbound's own, as set out under "Keeping it our own".
 
 ## How a battle is won
 
-Each side is a Keeper with 20 health. Take the other Keeper to nothing to win.
+Each side is a Keeper with 25 health. Take the other Keeper to nothing to win.
 
 ## The deck
 
@@ -20,7 +21,7 @@ Each side is a Keeper with 20 health. Take the other Keeper to nothing to win.
 ## A turn
 
 1. Tired creatures wake. Burning takes 1 health from each burning creature.
-2. Energy refills. It is 3 on a Keeper's first turn and grows by 1 each turn, up to 8. Unspent energy is lost.
+2. Energy refills. It is 3 on a Keeper's first turn and grows by 1 each turn, up to 8. Unspent energy is lost. **The Veil gives back:** a Keeper who lost creatures since their last turn began has 1 extra energy for each, up to 2.
 3. Draw a card, except on the very first turn of the battle. With 8 cards in hand the new card is thrown away. With no cards left to draw, the Keeper loses 2 health instead.
 4. In any order, play cards, use special moves, and attack once.
 5. End the turn. Conditions on that side's creatures count down.
@@ -29,7 +30,8 @@ Each side starts with 5 cards. Whoever goes second starts with 7, because going 
 
 ## Creatures
 
-- A creature costs 2 to 5 energy, worked out by `creatureCost` from its attack, defence, attack power, speed and special move. Rarity is not part of it.
+- Health runs from 4 (Wickmoth and Tickspindle) to 15 (Tenebrick). Small creatures are cheap and quick to fall. Large ones cost more, last longer and mostly hit harder.
+- A creature costs 1 to 6 energy, worked out by `creatureCost` from its health, attack, defence, attack power, speed and special move. Rarity is not part of it.
 - Each side can have five on the table.
 - A new creature waits until its Keeper's next turn before it attacks or uses its special move. **Swift** creatures, with 8 speed or more, do not wait. Any creature that is not tired can block.
 - Damage stays until it is healed. A creature with no health left is out of the battle.
@@ -43,12 +45,12 @@ Each side starts with 5 cards. Whoever goes second starts with 7, because going 
 
 ## Damage
 
-- **Damage is the attack's power, plus 1 for every full 3 points the attacker's attack is above the target's defence, or minus 1 for every full 3 points below.** A hit takes at least 1 and at most 6, so nothing falls to a single hit from full health.
+- **Damage is the attack's power, plus 1 for every full 3 points the attacker's attack is above the target's defence, or minus 1 for every full 3 points below.** A hit takes at least 1 and at most 6, so only the smallest creatures can fall to a single hit.
 - A Keeper is hit as if it had 6 defence.
 - Charms do exactly what they say, whatever the target's defence.
 - The only chance in a battle is the shuffle. The same attack on the same target always does the same damage.
 
-Example: Cindrel has 6 attack and Mosskip has 5 defence. The gap is under 3, so an attack with power 4 takes 4 of Mosskip's 10 health.
+Example: Cindrel has 6 attack and Mosskip has 5 defence. The gap is under 3, so an attack with power 4 takes 4 of Mosskip's 7 health.
 
 ## Special moves and conditions
 
@@ -88,13 +90,30 @@ The rules are in `js/systems/battle/engine.js`. It uses a seed for the shuffle a
 
 The six opponents and their decks are in `js/data/opponents.js`.
 
+## Keeping it our own
+
+Luke wants battles in the style of Magic: The Gathering, but not a copy. Copyright generally does not cover how a game is played. It can cover the wording of rules, names, art and card design, and a look that could be mistaken for another game brings other risks. This is a working guide, not legal advice, so ask a solicitor before selling the game.
+
+What is shared with many card games: a shuffled deck, a hand, creatures, and attackers and blockers.
+
+What is Relicbound's own:
+
+- Energy grows by itself. There are no cards for it in the deck.
+- Damage stays on creatures, and depends on attack against defence.
+- Every creature has a special move, and conditions such as Rooted and Dazzled.
+- The Veil gives energy to a Keeper who has lost creatures.
+- Decks are always eight pairs and the charms, and Keepers have 25 health.
+- Resting creatures fade and shrink. Do not turn cards sideways to show it.
+
+When adding to the game, write rules in Relicbound's own words. Do not use another game's card names, symbols, keywords, frame or colour system.
+
 ## Moves
 
 Each creature has three:
 
 | Slot | What it is |
 | --- | --- |
-| Attack | Free, power 2 or 3 |
+| Attack | Free, power 2 to 4 |
 | Special | A second attack for 22 creatures. The other 8 heal or shield, so they have one attack |
 | Passive | Always on. Passives have no numbers yet |
 
@@ -104,20 +123,20 @@ Each creature has three:
 
 | Target | Result |
 | --- | --- |
-| Battles usually last 8 to 22 turns, counting both sides | Usually 10 to 18, with 13 in the middle. The shortest was 7 and the longest 31 |
+| Battles usually last 8 to 26 turns, counting both sides | Usually 12 to 23, with 15 in the middle. The shortest was 9 and the longest 34 |
 | Going first is not decisive, 42% to 62% | Whoever goes first wins 53% |
-| Decks with any given creature win 33% to 67% of the time | 41% (Topiarch) to 64% (Wickmoth) |
-| Each level of opponent beats the one before it | Steady beats Novice 73%, Sharp beats Steady 62% |
+| Decks with any given creature win 33% to 67% of the time | 41% (Topiarch) to 60% (Wickmoth) |
+| Each level of opponent beats the one before it | Steady beats Novice 76%, Sharp beats Steady 58% |
 | Every battle ends | Yes |
 
-Look at Wickmoth first when the numbers are next changed, then Topiarch and Gantrix.
+Look at Topiarch and Gantrix first when the numbers are next changed.
 
 ## Still to decide
 
 - The element matrix. Nothing is stronger against anything else yet.
 - What accuracy and resistance do. They are recorded, but the damage rule does not use them.
 - Numbers for the passives.
-- How levels change attack and defence without breaking the 10 health scale.
+- How levels change attack and defence and health.
 - Whether players choose their charms, and how new ones are earned.
 
 ## Set aside
