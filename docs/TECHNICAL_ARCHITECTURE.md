@@ -17,6 +17,7 @@ A screen's `render` returns markup from the current state. `mount` adds listener
 - `Store.update(change)` runs a change on a copy, shows it, then writes it.
 - `SaveRepository` keeps `current`, `backup` and `rejected`. Writes are queued so they land in order.
 - `inspectSave` rebuilds every document field by field. Bad fields fall back to defaults. If a document is beyond repair, the backup is used and the damaged copy is kept in `rejected`.
+- The format is version 2. Version 1 saves gain an empty `collection.favourites` list when they are opened.
 - A save from a newer version is left alone, and the game becomes read-only for that visit.
 - Storage falls back from IndexedDB to localStorage, then to memory with a warning in Settings.
 - Open tabs tell each other when the save changes.

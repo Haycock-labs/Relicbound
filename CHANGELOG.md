@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Collection: filter by rarity and role, and sort by number, name, level or rarity.
+- Favourites, marked with a star and kept in the save. The save format is now version 2, and version 1 saves are upgraded when opened.
+- Compare any two discovered creatures side by side.
+
 ## 0.1.0 (unreleased)
 
 First playable milestone.
