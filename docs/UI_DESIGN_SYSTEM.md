@@ -20,11 +20,11 @@ Grenze Gotisch for names and headings, in sentence case, never in capitals. Inst
 
 ## Cards
 
-Two sizes, both in `js/components/creature-card.js`.
+Every card uses the painted frame in `assets/cards/frames/relic-frame.webp` (832 x 1248) and comes from `js/components/creature-card.js`. The game writes the text and numbers, so never bake them into an image. Text on parchment uses `--parchment-ink`.
 
-**Small card**, `creatureCard`, for lists. Rarity shows as a count of lit stops and a word, as well as the frame. Epic and above gain an inner rule. Legendary and Mythic gain an outer glow.
-
-**Full card**, `framedCard`, at the top of a discovered Codex entry. It uses the painted frame in `assets/cards/frames/relic-frame.webp` (832 x 1248). The game writes the text and numbers, so never bake them into an image. Text on parchment uses `--parchment-ink`.
+- **Full**, `framedCard`, at the top of a discovered Codex entry.
+- **Compact**, the same card in the collection grid, through `creatureCard`. Below 240 px wide, a container query in `css/codex.css` hides the small print and draws the rest larger. It has a ring in the rarity colour as well as the rarity's name, and Legendary and Mythic gain an outer glow.
+- **Undiscovered**: the frame is darkened and shows only an outline, the number and the element.
 
 | File in `assets/creatures/<id>/` | What it is |
 | --- | --- |
