@@ -212,9 +212,9 @@ test('creatures that came to the table are met win or lose, but only a win opens
   const save = saveWithStarter();
   const [first, second] = OPPONENTS;
   assert.ok(isOpen(save, first.id) && !isOpen(save, second.id) && !isOpen(save, 'nobody'));
-  assert.deepEqual(recordBattle(save, first.id, OPPONENT, ['potkin', 'mosskip', 'potkin'], NOW), ['potkin']);
+  assert.deepEqual(recordBattle(save, first.id, { winner: OPPONENT, seen: ['potkin', 'mosskip', 'potkin'], played: ['mosskip'] }, NOW), { met: ['potkin'], raised: [] });
   assert.ok(isDiscovered(save, 'potkin') && !isOpen(save, second.id));
-  assert.deepEqual(recordBattle(save, first.id, PLAYER, [], NOW), []);
+  assert.deepEqual(recordBattle(save, first.id, { winner: PLAYER, seen: [], played: ['mosskip'] }, NOW), { met: [], raised: [{ id: 'mosskip', level: 2, looks: ['Silver'] }] });
   assert.ok(isOpen(save, second.id));
   assert.deepEqual([save.battles.fought, save.battles.won], [2, 1]);
   const { status, save: reread } = inspectSave(save, NOW);
@@ -222,17 +222,19 @@ test('creatures that came to the table are met win or lose, but only a win opens
   assert.deepEqual(reread, save);
 });
 
+const withoutLevels = (collection) => ({ ...collection, owned: collection.owned.map(({ level, ...entry }) => entry), cards: {} });
+
 test('real saves from versions 2 and 3 keep everything', async () => {
   const read = async (version) => JSON.parse(await readFile(new URL(`./fixtures/save-v${version}.json`, import.meta.url), 'utf8'));
   const second = await read(2);
   const upgraded = inspectSave(second, NOW);
   assert.equal(upgraded.status, 'ok');
-  assert.deepEqual(upgraded.save, { ...second, version: SAVE_VERSION, battles: createSave(NOW).battles, settings: { ...second.settings, battleSpeed: 'normal' } });
+  assert.deepEqual(upgraded.save, { ...second, version: SAVE_VERSION, collection: withoutLevels(second.collection), battles: createSave(NOW).battles, settings: { ...second.settings, battleSpeed: 'normal' } });
   const third = await read(3);
   assert.equal(third.version, 3);
   const { status, save } = inspectSave(third, NOW);
   assert.equal(status, 'ok');
-  assert.deepEqual(save, { ...third, version: SAVE_VERSION, battles: { deck: [], fought: 1, won: 1, beaten: third.battles.beaten } });
+  assert.deepEqual(save, { ...third, version: SAVE_VERSION, collection: withoutLevels(third.collection), battles: { deck: [], fought: 1, won: 1, beaten: third.battles.beaten } });
 });
 
 test('a real version 4 save swaps each evolved form for the creature that took its place', async () => {
@@ -242,7 +244,15 @@ test('a real version 4 save swaps each evolved form for the creature that took i
   assert.equal(status, 'ok');
   assert.ok(isDiscovered(save, 'withypede') && !('brackenstride' in save.collection.discovered));
   assert.deepEqual([save.collection.favourites, save.battles.deck], [['withypede'], ['mosskip', 'withypede', 'cobblet']]);
-  assert.deepEqual([save.collection.owned, save.battles.beaten, save.profile], [fourth.collection.owned, fourth.battles.beaten, fourth.profile]);
+  assert.deepEqual([save.collection.owned, save.battles.beaten, save.profile], [withoutLevels(fourth.collection).owned, fourth.battles.beaten, fourth.profile]);
+});
+
+test('a real version 5 save gains card levels and loses nothing else', async () => {
+  const fifth = JSON.parse(await readFile(new URL('./fixtures/save-v5.json', import.meta.url), 'utf8'));
+  assert.equal(fifth.version, 5);
+  const { status, save } = inspectSave(fifth, NOW);
+  assert.equal(status, 'ok');
+  assert.deepEqual(save, { ...fifth, version: SAVE_VERSION, collection: withoutLevels(fifth.collection) });
 });
 
 test('damaged battle records are repaired', () => {

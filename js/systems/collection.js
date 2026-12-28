@@ -2,6 +2,7 @@
 import { CREATURES, getCreature, isCreatureId, isStarterId, STARTERS } from '../data/creatures.js';
 import { ATTRIBUTES, RARITIES } from '../data/elements.js';
 import { createOwnedCreature } from '../save/schema.js';
+import { cardLevel, cardLook } from './card-levels.js';
 
 export const isDiscovered = (save, creatureId) => Object.hasOwn(save.collection.discovered, creatureId);
 export const isOwned = (save, creatureId) => save.collection.owned.some((entry) => entry.creatureId === creatureId);
@@ -67,13 +68,15 @@ export function filterCollection(save, { element = 'all', status = 'all', rarity
       creature,
       discovered: isRevealed(save, creature.id),
       favourite: isRevealed(save, creature.id) && isFavourite(save, creature.id),
-      level: Math.max(0, ...getOwned(save, creature.id).map((entry) => entry.level)) || null,
+      bonded: isOwned(save, creature.id),
+      level: cardLevel(save, creature.id),
+      look: cardLook(save, creature.id),
     }))
-    .filter(({ creature, discovered, favourite, level }) => {
+    .filter(({ creature, discovered, favourite, bonded }) => {
       if (element !== 'all' && creature.element !== element) return false;
       if (status === 'discovered' && !discovered) return false;
       if (status === 'undiscovered' && discovered) return false;
-      if (status === 'bonded' && !level) return false;
+      if (status === 'bonded' && !bonded) return false;
       if (status === 'favourites' && !favourite) return false;
       if (rarity !== 'all' && !(discovered && creature.rarity === rarity)) return false;
       if (role !== 'all' && !(discovered && creature.roles.includes(role))) return false;
@@ -85,7 +88,7 @@ export function filterCollection(save, { element = 'all', status = 'all', rarity
 
 const COMPARATORS = {
   name: (a, b) => a.creature.name.localeCompare(b.creature.name, 'en'),
-  level: (a, b) => (b.level ?? 0) - (a.level ?? 0),
+  level: (a, b) => b.level - a.level,
   rarity: (a, b) => RARITIES[b.creature.rarity].rank - RARITIES[a.creature.rarity].rank,
 };
 

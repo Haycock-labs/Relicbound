@@ -3,7 +3,8 @@ import { creatureArt, elementTag, moveFacts, rarityLine, roleList } from '../com
 import { screenHeader } from '../components/screen-header.js';
 import { ABILITY_SLOTS, getAbility } from '../data/abilities.js';
 import { CREATURES, getCreature } from '../data/creatures.js';
-import { compareAttributes, getCompanion, getOwned, isRevealed } from '../systems/collection.js';
+import { cardLevel } from '../systems/card-levels.js';
+import { compareAttributes, getCompanion, isRevealed } from '../systems/collection.js';
 import { html, render } from '../utils/dom.js';
 import { clampPercent } from '../utils/formatting.js';
 
@@ -28,11 +29,10 @@ const picker = (save, chosen, side) => {
 const summary = (save, id) => {
   if (!id) return html`<div class="compare__creature compare__creature--empty"><p>Choose a creature above</p></div>`;
   const creature = getCreature(id);
-  const levels = getOwned(save, id).map((entry) => entry.level);
   return html`<div class="compare__creature" data-element="${creature.element}">
     ${creatureArt(creature)}<h2><a href="#/collection/${id}">${creature.name}</a></h2>
     ${elementTag(creature.element)}${rarityLine(creature.rarity)}
-    <p>${roleList(creature.roles)}</p><p>${levels.length ? `Your level: ${Math.max(...levels)}` : 'Not bonded'}</p></div>`;
+    <p>${roleList(creature.roles)}</p><p>Card level ${cardLevel(save, id)}</p></div>`;
 };
 
 const attributeCell = (creature, { values, max, higher }, side) => html`<td data-element="${creature.element}" class="${higher === side ? 'is-higher' : ''}">
@@ -49,7 +49,7 @@ const details = (first, second) => html`
   <section class="compare__section"><h2>Attributes</h2>
     <table class="compare__table"><thead class="sr-only"><tr><th scope="col">${first.name}</th><th scope="col">Attribute</th><th scope="col">${second.name}</th></tr></thead>
       <tbody>${compareAttributes(first, second).map((row) => html`<tr>${attributeCell(first, row, 0)}<th scope="row">${row.name}</th>${attributeCell(second, row, 1)}</tr>`)}</tbody></table>
-    <p class="hint">Starting values, before any levels. An arrow marks the higher one.</p></section>
+    <p class="hint">Levels never change these. An arrow marks the higher one.</p></section>
   <section class="compare__section"><h2>Attacks and abilities</h2>
     ${first.abilities.map((id, index) => html`<h3>${ABILITY_SLOTS[getAbility(id).slot]}</h3>
       <ul class="compare__pair">${abilityCell(id)}${abilityCell(second.abilities[index])}</ul>`)}</section>`;

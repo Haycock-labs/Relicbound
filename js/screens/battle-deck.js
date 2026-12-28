@@ -11,7 +11,7 @@ import { getOpponent } from '../data/opponents.js';
 import { creatureCost } from '../systems/battle/engine.js';
 import { SKILLS } from '../systems/battle/opponent.js';
 import { availableCreatures, COPIES, currentDeck, DECK_CREATURES, isOnLoan } from '../systems/battle/roster.js';
-import { getOwned } from '../systems/collection.js';
+import { cardLevel, cardLook } from '../systems/card-levels.js';
 import { html, onAction, render } from '../utils/dom.js';
 import { startBattle } from './battle-fight.js';
 
@@ -33,10 +33,9 @@ function advice(deck) {
 }
 
 const pick = (save, deck) => (creature) => {
-  const [owned] = getOwned(save, creature.id);
   return html`<li><button type="button" class="pick" data-action="toggle" data-id="${creature.id}" data-element="${creature.element}" aria-pressed="${String(deck.includes(creature.id))}"
     aria-label="${creature.name}, ${ELEMENTS[creature.element].name}, ${roleList(creature.roles).toLowerCase()}, costs ${creatureCost(creature)}">
-    ${framedCard({ creature, level: owned?.level ?? null, lazy: true })}
+    ${framedCard({ creature, level: cardLevel(save, creature.id), look: cardLook(save, creature.id), lazy: true })}
     <span class="pick__cost" aria-hidden="true">${creatureCost(creature)}</span><span class="pick__tick" aria-hidden="true">${icon('star')}</span>
     <span class="pick__note" aria-hidden="true">${isOnLoan(save, creature.id) ? 'On loan' : 'Yours'}</span></button></li>`;
 };

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { migrate, MIGRATIONS } from '../js/save/migrations.js';
-import { createSave, inspectSave, MAX_BOND, MAX_LEVEL, SAVE_VERSION } from '../js/save/schema.js';
+import { createSave, inspectSave, MAX_BOND, SAVE_VERSION } from '../js/save/schema.js';
 import { cleanText, toInteger } from '../js/utils/validation.js';
 import { NOW, saveWithStarter } from './helpers.mjs';
 
@@ -20,7 +20,7 @@ test('bad values are repaired one by one and good ones are kept', () => {
     draft.profile.name = 'Luke';
     draft.settings = { motion: 'reduced', textSize: 'enormous' };
     draft.progression.xp = -5;
-    draft.collection.owned[0].level = 9999;
+    draft.collection.cards = { mosskip: { points: -4, look: 'solid-gold' }, cindrel: { points: 3, look: 'silver' }, nobody: {} };
     draft.collection.owned[0].bond = Number.NaN;
     draft.extra = 'dropped';
   });
@@ -28,7 +28,7 @@ test('bad values are repaired one by one and good ones are kept', () => {
   assert.equal(save.profile.name, 'Luke');
   assert.deepEqual(save.settings, { motion: 'reduced', textSize: 'standard', ambience: 'on', codexPreview: 'off', battleSpeed: 'normal' });
   assert.equal(save.progression.xp, 0);
-  assert.equal(save.collection.owned[0].level, MAX_LEVEL);
+  assert.deepEqual(save.collection.cards, { mosskip: { points: 0, look: 'classic' }, cindrel: { points: 3, look: 'silver' } });
   assert.equal(save.collection.owned[0].bond, 0);
   assert.equal(Object.hasOwn(save, 'extra'), false);
   assert.ok(issues.includes('settings.textSize'));

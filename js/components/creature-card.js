@@ -31,10 +31,10 @@ const keyNumbers = (creature) => html`<span class="relic-card__note" aria-hidden
  * The card for a discovered creature. Painted creatures fill the frame's window with their
  * scene. The rest stand on the frame's bare parchment until their artwork is painted.
  */
-export const framedCard = ({ creature, level = null, lazy = false }) => {
+export const framedCard = ({ creature, level = null, look = 'classic', lazy = false }) => {
   const { scene, alt } = creature.artwork;
-  return html`<div class="relic-card" data-element="${creature.element}" data-rarity="${creature.rarity}">
-    ${frame()}
+  return html`<div class="relic-card" data-element="${creature.element}" data-rarity="${creature.rarity}" data-look="${look}">
+    ${frame()}<i class="relic-card__tint" aria-hidden="true"></i>
     ${scene ? html`<img class="relic-card__scene" src="${assetUrl(scene)}" alt="${alt}" width="618" height="578" draggable="false" decoding="async" loading="${lazy ? 'lazy' : 'eager'}">`
       : creatureArt(creature, { className: 'relic-card__figure', lazy })}
     <strong class="relic-card__name">${creature.name}</strong>
@@ -43,8 +43,8 @@ export const framedCard = ({ creature, level = null, lazy = false }) => {
     <span class="relic-card__rarity">${RARITIES[creature.rarity].name}</span>
     ${FRAME_ATTRIBUTES.map(({ id, name }) => html`<span class="relic-card__stat" data-stat="${id}">${icon(id)}<b><span class="sr-only">${id === 'attack' ? 'Attack' : name} </span>${onSocket(creature, id)}</b></span>`)}
     <span class="relic-card__text"><em>${creature.epithet}</em>${creature.abilities.map(getAbility).filter(({ slot }) => slot !== 'passive').map(frameMove)}</span>
-    <span class="relic-card__level" ${level ? '' : html`data-none`}>${level ? `Level ${level}` : 'Not bonded'}</span>
-    ${keyNumbers(creature)}
+    ${level ? html`<span class="relic-card__level">Level ${level}</span>` : ''}
+    ${keyNumbers(creature)}<i class="relic-card__sheen" aria-hidden="true"></i>
   </div>`;
 };
 
@@ -57,8 +57,8 @@ const unknownCard = (creature) => html`<div class="relic-card relic-card--unknow
     <span class="relic-card__note"><span>${formatNumber(creature.number)}</span><span>${ELEMENTS[creature.element].name}</span></span>
   </div>`;
 
-/** A card in the collection. `level` is the player's own copy, or null when the creature is not bonded. */
-export const creatureCard = ({ creature, discovered, level, favourite }) => html`
+/** A card in the collection. */
+export const creatureCard = ({ creature, discovered, level, look, favourite }) => html`
   <li><a class="card" href="#/collection/${creature.id}">
-    ${discovered ? framedCard({ creature, level, lazy: true }) : unknownCard(creature)}
+    ${discovered ? framedCard({ creature, level, look, lazy: true }) : unknownCard(creature)}
     ${favourite ? html`<span class="card__favourite">${icon('star')}<span class="sr-only">Favourite</span></span>` : ''}</a></li>`;

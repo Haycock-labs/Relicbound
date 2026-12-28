@@ -17,6 +17,7 @@ import {
 } from '../systems/battle/engine.js';
 import { chooseAction, chooseBlocks } from '../systems/battle/opponent.js';
 import { buildDeck, recordBattle } from '../systems/battle/roster.js';
+import { cardLook } from '../systems/card-levels.js';
 import { html, onAction, render } from '../utils/dom.js';
 
 /** How long each event stays on screen, in milliseconds. Anything missing takes no time. */
@@ -33,11 +34,14 @@ export const currentBattle = () => (session && !session.result ? getOpponent(ses
 export function startBattle(opponentId, deck) {
   const [seed] = crypto.getRandomValues(new Uint32Array(1));
   const { battle } = createBattle({ decks: [deck, getOpponent(opponentId).deck].map(buildDeck), seed: seed >>> 2, first: seed & 1 });
-  session = { opponentId, deck: [...deck], battle, seen: new Set(), result: null };
+  session = { opponentId, deck: [...deck], battle, seen: new Set(), played: new Set(), result: null };
 }
 
 const listOf = (words) => (words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words.at(-1)}` : words[0] ?? '');
 const ownerName = (card) => `${card.side === PLAYER ? 'Your' : 'Their'} ${cardName(card)}`;
+
+/** Only the player's own cards wear the looks they have chosen. */
+const lookOf = (card, save) => (card.kind === 'creature' && card.side === PLAYER ? cardLook(save, card.id) : 'classic');
 
 function describe(event, opponent) {
   const { type, side, after, card, amount } = event;
@@ -58,12 +62,20 @@ function describe(event, opponent) {
   }
 }
 
-const resultPanel = ({ winner, met }, opponent) => {
+/** One line for each level reached, however many cards reached it. */
+const raisedNews = (raised) => [...new Set(raised.map(({ level }) => level))].map((level) => {
+  const cards = raised.filter((card) => card.level === level);
+  const links = cards.map(({ id }, index) => html`${index === 0 ? '' : index === cards.length - 1 ? ' and ' : ', '}<a href="#/collection/${id}">${getCreature(id).name}</a>`);
+  return html`<p class="duel__raised">${links} ${cards.length > 1 ? 'are' : 'is'} now level ${level}. New look to choose: ${listOf(cards[0].looks)}.</p>`;
+});
+
+const resultPanel = ({ winner, met, raised }, opponent) => {
   const won = winner === PLAYER;
   const next = OPPONENTS[OPPONENTS.indexOf(opponent) + 1];
   return html`<div class="duel__result"><h2 id="result-title" tabindex="-1">${won ? 'You won' : winner === null ? 'Nobody won' : `${opponent.name} won`}</h2>
     <p>${won ? `“${opponent.beaten}”` : 'Your Relics are all right, and nothing is lost. Try holding a creature back to block, or change your deck.'}</p>
     ${met.length ? html`<p>New in your Codex: <strong>${listOf(met.map((id) => getCreature(id).name))}</strong>. The Society can now lend ${met.length > 1 ? 'them' : 'it'} to you.</p>` : ''}
+    ${raisedNews(raised)}
     <div class="duel__choices">
       ${won && next ? html`<a class="button button--primary" href="#/battle/${next.id}">Next: ${next.name}</a>` : ''}
       <button type="button" class="button ${won && next ? 'button--secondary' : 'button--primary'}" data-action="again">Fight again</button>
@@ -71,7 +83,7 @@ const resultPanel = ({ winner, met }, opponent) => {
       <a class="button button--quiet" href="#/battle">All opponents</a></div></div>`;
 };
 
-function showCard(card) {
+function showCard(card, save) {
   if (card.kind === 'charm') {
     const charm = getCharm(card.id);
     return openModal({ title: charm.name, element: charm.element, body: html`<p>Costs ${charm.cost} energy. ${charm.text}</p><p>A charm is used once and then gone.</p>`, actions: [{ label: 'Close', value: 'close', variant: 'primary' }] });
@@ -80,7 +92,7 @@ function showCard(card) {
   const statuses = Object.keys(card.statuses ?? {});
   return openModal({
     title: creature.name, element: creature.element, className: 'modal--card',
-    body: html`${framedCard({ creature })}
+    body: html`${framedCard({ creature, look: lookOf(card, save) })}
       <p>Costs ${costOf(card)} energy to play.${card.statuses ? ` Health ${card.health} of ${fullHealth(card)}${card.shield ? `, shield ${card.shield}` : ''}.` : ''}${isSwift(creature) ? ' Swift: it can act on the turn it arrives.' : ''}</p>
       ${statuses.length ? html`<ul class="conditions">${statuses.map((id) => html`<li>${icon(STATUS_ICONS[id])}<span><strong>${id[0].toUpperCase() + id.slice(1)}.</strong> ${STATUSES[id]}</span></li>`)}</ul>` : ''}
       ${abilityList(creature.abilities)}`,
@@ -163,7 +175,7 @@ export const battleFightScreen = {
       if (!element) {
         element = document.createElement('li');
         element.className = 'mini-slot is-new';
-        render(element, html`<button type="button" class="mini" id="card-${card.cardId}" data-action="card" data-card="${card.cardId}" data-kind="${card.kind}" data-element="${cardElement(card)}">${miniCard(card)}<span class="mini__badge"></span></button>`);
+        render(element, html`<button type="button" class="mini" id="card-${card.cardId}" data-action="card" data-card="${card.cardId}" data-kind="${card.kind}" data-element="${cardElement(card)}" data-look="${lookOf(card, store.state)}">${miniCard(card)}<span class="mini__badge"></span></button>`);
         element.addEventListener('animationend', (event) => { if (event.target === element) element.classList.remove('is-new'); });
         elements.set(card.cardId, element);
       }
@@ -373,7 +385,7 @@ export const battleFightScreen = {
         const id = cardId ?? card.cardId;
         keeper.hand = keeper.hand.filter((other) => other.cardId !== id);
         keeper.energy -= costOf(after ?? card);
-        if (after) { keeper.table.push({ ...after }); game.seen.add(after.id); }
+        if (after) { keeper.table.push({ ...after }); game.seen.add(after.id); if (event.side === PLAYER) game.played.add(after.id); }
         if (side === PLAYER && after) elements.delete(id); // drawn afresh on the table
       } else if (type === 'attack') {
         shown.attackerIds = event.attackerIds;
@@ -418,7 +430,7 @@ export const battleFightScreen = {
       const held = document.createElement('div');
       held.className = 'held';
       held.setAttribute('aria-hidden', 'true');
-      render(held, html`<div class="mini" data-kind="charm" data-element="${cardElement(card)}">${miniCard(card)}</div>`);
+      render(held, html`<div class="mini" data-kind="charm" data-element="${cardElement(card)}" data-look="${lookOf(card, store.state)}">${miniCard(card)}</div>`);
       held.addEventListener('animationend', () => held.remove());
       section.append(held);
     }
@@ -446,9 +458,10 @@ export const battleFightScreen = {
       }
       if (left) return;
       if (game.battle.over && !game.result) {
-        let met = [];
-        store.update((save) => { met = recordBattle(save, game.opponentId, game.battle.winner, game.seen); });
-        game.result = { winner: game.battle.winner, met };
+        const { winner } = game.battle;
+        let news;
+        store.update((save) => { news = recordBattle(save, game.opponentId, { winner, seen: game.seen, played: game.played }); });
+        game.result = { winner, ...news };
       }
       if (yourBlock()) plan = { mode: 'block', selected: null, blocks: {} };
       draw();
@@ -484,13 +497,13 @@ export const battleFightScreen = {
           } else if (state === 'chosen') {
             for (const [attackerId, blockerId] of Object.entries(plan.blocks)) if (blockerId === id) delete plan.blocks[attackerId];
           } else if (state === 'usable') plan.selected = plan.selected === id ? null : id;
-          else if (card.side === OPPONENT) { showCard(card); return; }
+          else if (card.side === OPPONENT) { showCard(card, store.state); return; }
         } else plan.selected = plan.selected === id ? null : id;
         draw();
       },
       play() { const card = cardAt(plan.selected); if (card && yourTurn() && !playBlocked(game.battle, card)) begin('play', card); },
       special() { const card = cardAt(plan.selected); if (card && yourTurn() && !specialBlocked(game.battle, card)) begin('special', card); },
-      view() { const card = cardAt(plan.selected); if (card) showCard(card); },
+      view() { const card = cardAt(plan.selected); if (card) showCard(card, store.state); },
       attack(button) {
         if (!yourTurn() || button.getAttribute('aria-disabled') === 'true') return;
         plan = { mode: 'attack', selected: null, attackers: new Set() };

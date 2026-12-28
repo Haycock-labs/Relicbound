@@ -4,13 +4,13 @@
  */
 import { APP_ID } from '../config.js';
 import { isCreatureId, isStarterId } from '../data/creatures.js';
+import { isLookId, LOOKS } from '../data/looks.js';
 import { isOpponentId } from '../data/opponents.js';
 import { cleanText, isDayKey, isPlainObject, oneOf, toInteger, toTimestamp } from '../utils/validation.js';
 import { migrate } from './migrations.js';
 
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 export const MAX_NAME_LENGTH = 20;
-export const MAX_LEVEL = 50;
 export const MAX_BOND = 100;
 const MAX_OWNED = 5000;
 const MAX_DECK = 8;
@@ -43,7 +43,7 @@ export function createSave(now = new Date()) {
     updatedAt: timestamp,
     profile: { id: createId(), name: '' },
     starter: null,
-    collection: { discovered: {}, owned: [], companionId: null, favourites: [] },
+    collection: { discovered: {}, owned: [], companionId: null, favourites: [], cards: {} },
     progression: { xp: 0, eveningsShared: 0, lastEvening: null },
     battles: { deck: [], fought: 0, won: 0, beaten: {} },
     settings: defaultSettings(),
@@ -51,7 +51,7 @@ export function createSave(now = new Date()) {
 }
 
 export function createOwnedCreature(creatureId, origin, now = new Date()) {
-  return { id: createId(), creatureId, level: 1, bond: 0, origin, obtainedAt: now.toISOString() };
+  return { id: createId(), creatureId, bond: 0, origin, obtainedAt: now.toISOString() };
 }
 
 /**
@@ -90,6 +90,15 @@ export function sanitiseSave(input, now = new Date()) {
   save.collection.favourites = [...new Set(favourites)].filter((id) => isCreatureId(id));
   note('collection.favourites', favourites !== collection.favourites || save.collection.favourites.length !== favourites.length);
 
+  const cards = isPlainObject(collection.cards) ? collection.cards : {};
+  note('collection.cards', cards !== collection.cards);
+  for (const [id, card] of Object.entries(cards)) {
+    if (!isCreatureId(id) || !isPlainObject(card)) { note(`collection.cards.${id}`, true); continue; }
+    const clean = { points: toInteger(card.points), look: isLookId(card.look) ? card.look : LOOKS[0].id };
+    save.collection.cards[id] = clean;
+    note(`collection.cards.${id}`, clean.points !== card.points || clean.look !== card.look);
+  }
+
   const owned = Array.isArray(collection.owned) ? collection.owned : [];
   note('collection.owned', owned !== collection.owned || owned.length > MAX_OWNED);
   const usedIds = new Set();
@@ -103,7 +112,6 @@ export function sanitiseSave(input, now = new Date()) {
     save.collection.owned.push({
       id: entry.id,
       creatureId: entry.creatureId,
-      level: toInteger(entry.level, { min: 1, max: MAX_LEVEL }),
       bond: toInteger(entry.bond, { max: MAX_BOND }),
       origin: cleanText(entry.origin, 32) || 'unknown',
       obtainedAt: toTimestamp(entry.obtainedAt, save.createdAt),

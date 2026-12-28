@@ -18,11 +18,25 @@ Each creature the player owns has a bond from 0 to 100. Sharing an evening adds 
 
 Bond has no effect on combat attributes.
 
-## Creature levels
+## Card levels
 
-Creatures store a level from 1 to 50, but nothing raises it yet.
+Luke decided on 28 December 2026 that levels change looks only. They never change attack, health, cost or moves, so every battle stays fair.
 
-Luke decided on 28 December 2026 that levels change looks only. They will unlock card frames and effects, and never attack, health or moves, so every battle stays fair. The plan is for cards to level up by being played in battles, never by paying. Bonding makes a card permanently yours instead of borrowed, and a stronger bond is planned to unlock stories and special card looks.
+A card earns 1 point for each finished battle it was played in, and 2 if that battle was won. Leaving a battle early earns nothing, and points can't be bought. Borrowed cards earn points too, because most of a new player's deck is borrowed.
+
+| Level | Points in total | Look |
+| --- | --- | --- |
+| 1 | 0 | Classic |
+| 2 | 2 | Silver |
+| 3 | 6 | Element, in the creature's own colour |
+| 4 | 12 | Foil, with a moving sheen |
+| 5 | 20 | Midnight, dark with a glowing edge |
+
+A sixth look, Keepsake, needs a Trusted bond (45), so only a bonded creature can have it. The player picks a look on the creature's Codex page. It shows in the collection, the deck builder and on the player's side in battle.
+
+The numbers and the looks are working choices that Luke has not confirmed. They live in `js/systems/card-levels.js` and `js/data/looks.js`, and the drawing is in `css/codex.css` and `css/battle.css`.
+
+Bonding makes a card permanently the player's instead of borrowed. Not built yet: a way to bond with more creatures than the starter, and the stories a stronger bond should unlock.
 
 Creatures do not evolve. Luke decided the same day that every creature is separate and unrelated.
 

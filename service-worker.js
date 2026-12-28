@@ -6,7 +6,7 @@
  * A test fails if they are out of date.
  */
 /* precache:start */
-const REVISION = 'a32767eef2c8';
+const REVISION = '6f2e24329d8d';
 const FILES = [
   'assets/backgrounds/battle.svg',
   'assets/backgrounds/city.svg',
@@ -82,6 +82,7 @@ const FILES = [
   'js/data/creatures/terrifying.js',
   'js/data/districts.js',
   'js/data/elements.js',
+  'js/data/looks.js',
   'js/data/opponents.js',
   'js/router.js',
   'js/save/adapters.js',
@@ -106,6 +107,7 @@ const FILES = [
   'js/systems/battle/engine.js',
   'js/systems/battle/opponent.js',
   'js/systems/battle/roster.js',
+  'js/systems/card-levels.js',
   'js/systems/cloud-sync.js',
   'js/systems/collection.js',
   'js/systems/preferences.js',
