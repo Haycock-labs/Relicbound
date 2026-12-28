@@ -33,6 +33,13 @@ Two sizes, both in `js/components/creature-card.js`.
 
 The window starts 107 px from the left and 222 px from the top of the frame. A creature without a scene stands on the bare parchment. The original paintings are in `art-source/cards`.
 
+## Browsing the collection
+
+- Search and element chips are always visible. Sorting and the other filters sit behind one button on phones and stay open on wide screens. The button counts the filters in use.
+- A favourite is a filled star, with the word for screen readers.
+- Compare marks the higher value with an arrow and heavier type, not only colour.
+- Styles are in `css/browse.css`. Cards and Codex entries are in `css/codex.css`.
+
 ## Layout
 
 - Portrait: navigation along the bottom.

@@ -21,7 +21,6 @@ Phases come from section 17 of the Master Specification.
 - Finished card artwork, with each creature in its habitat, for the other 15 creatures. Mosskip, Cindrel and Noxling are done.
 - The description on the card itself. Today it is in the Codex entry.
 - Distinct rarity versions of the painted card frame. Today every rarity shares one frame and is named on it.
-- Rarity and role filters, sorting by level, favourites and side-by-side comparison.
 - Discovery details and research progress in Codex entries.
 
 ## Documents to write when their phase starts

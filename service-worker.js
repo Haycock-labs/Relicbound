@@ -6,7 +6,7 @@
  * A test fails if they are out of date.
  */
 /* precache:start */
-const REVISION = '3815aa2124f3';
+const REVISION = 'cadfe0fe3e5e';
 const FILES = [
   'assets/backgrounds/battle.svg',
   'assets/backgrounds/city.svg',
@@ -43,6 +43,7 @@ const FILES = [
   'assets/ui/chevron.svg',
   'assets/ui/emblem.svg',
   'css/base.css',
+  'css/browse.css',
   'css/codex.css',
   'css/components.css',
   'css/layout.css',
@@ -72,6 +73,7 @@ const FILES = [
   'js/save/schema.js',
   'js/screens/battle.js',
   'js/screens/collection.js',
+  'js/screens/compare.js',
   'js/screens/creature.js',
   'js/screens/explore.js',
   'js/screens/home.js',

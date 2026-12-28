@@ -6,9 +6,9 @@ import { CREATURES, getCreature, getEvolutionLine } from '../data/creatures.js';
 import { getDistrict } from '../data/districts.js';
 import { CATEGORIES, ELEMENTS } from '../data/elements.js';
 import { MAX_BOND } from '../save/schema.js';
-import { getOwned, isRevealed } from '../systems/collection.js';
+import { getOwned, isFavourite, isRevealed, toggleFavourite } from '../systems/collection.js';
 import { bondRank } from '../systems/progression.js';
-import { html } from '../utils/dom.js';
+import { html, onAction } from '../utils/dom.js';
 import { formatDate, formatNumber } from '../utils/formatting.js';
 
 const evolutionSection = (creature, isKnown) => {
@@ -27,6 +27,9 @@ const knownDetails = (creature, save, isKnown) => {
   const owned = getOwned(save, creature.id);
   return html`<h1 class="creature-name">${creature.name}</h1><p class="epithet">${creature.epithet}</p>
     <div class="facts">${elementTag(creature.element)}${rarityLine(creature.rarity)}<span>${roleList(creature.roles)}</span><span>${CATEGORIES[creature.category].name}</span></div>
+    <div class="button-row detail__actions">
+      <button type="button" class="button button--secondary favourite" data-action="favourite" aria-pressed="${String(isFavourite(save, creature.id))}">${icon('star')}Favourite</button>
+      <a class="button button--secondary" href="#/compare/${creature.id}">${icon('compare')}Compare</a></div>
     <p class="lead">${creature.description}</p>
     ${owned.map((entry) => html`<div class="bond-panel"><p>${icon('bond')}Bonded with you since ${formatDate(entry.obtainedAt)}, level ${entry.level}</p>
       ${progressLine('Bond', bondRank(entry.bond), entry.bond, MAX_BOND)}</div>`)}
@@ -67,5 +70,13 @@ export const creatureScreen = {
         ${known ? framedCard({ creature, level: getOwned(save, id)[0]?.level }) : creatureArt(creature, { silhouette: true, className: 'art--float' })}</div>
       <div class="detail__body">${known ? knownDetails(creature, save, isKnown) : unknownDetails(creature)}</div>
     </article>`;
+  },
+  mount(root, { store }, { id }) {
+    onAction(root.querySelector('.detail'), {
+      favourite(button) {
+        store.update((save) => toggleFavourite(save, id));
+        button.setAttribute('aria-pressed', String(isFavourite(store.state, id)));
+      },
+    });
   },
 };

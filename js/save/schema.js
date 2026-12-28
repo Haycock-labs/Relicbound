@@ -7,7 +7,7 @@ import { isCreatureId, isStarterId } from '../data/creatures.js';
 import { cleanText, isDayKey, isPlainObject, oneOf, toInteger, toTimestamp } from '../utils/validation.js';
 import { migrate } from './migrations.js';
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 export const MAX_NAME_LENGTH = 20;
 export const MAX_LEVEL = 50;
 export const MAX_BOND = 100;
@@ -40,7 +40,7 @@ export function createSave(now = new Date()) {
     updatedAt: timestamp,
     profile: { id: createId(), name: '' },
     starter: null,
-    collection: { discovered: {}, owned: [], companionId: null },
+    collection: { discovered: {}, owned: [], companionId: null, favourites: [] },
     progression: { xp: 0, eveningsShared: 0, lastEvening: null },
     settings: defaultSettings(),
   };
@@ -81,6 +81,10 @@ export function sanitiseSave(input, now = new Date()) {
     if (isCreatureId(id)) save.collection.discovered[id] = toTimestamp(seenAt, save.createdAt);
     else note(`collection.discovered.${id}`, true);
   }
+
+  const favourites = Array.isArray(collection.favourites) ? collection.favourites : [];
+  save.collection.favourites = [...new Set(favourites)].filter((id) => isCreatureId(id));
+  note('collection.favourites', favourites !== collection.favourites || save.collection.favourites.length !== favourites.length);
 
   const owned = Array.isArray(collection.owned) ? collection.owned : [];
   note('collection.owned', owned !== collection.owned || owned.length > MAX_OWNED);
