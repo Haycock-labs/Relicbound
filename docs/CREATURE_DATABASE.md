@@ -2,7 +2,7 @@
 
 Made from the game data by `npm run creature-doc`. Edit `js/data/creatures/`, not this file.
 
-There are 18 creatures: 6 cute, 7 strange, 5 terrifying. The target for the first full roster is 30.
+There are 30 creatures: 10 cute, 10 strange, 10 terrifying. The target for the first full roster is 30.
 
 ## Roster
 
@@ -26,6 +26,18 @@ There are 18 creatures: 6 cute, 7 strange, 5 terrifying. The target for the firs
 | 16 | Marrowick | Umbral | Epic | Terrifying | Disruptor, Tactician | The Unlit Mile |  |
 | 17 | Tenebrick | Neutral | Legendary | Terrifying | Defender, Striker | Highgrid |  |
 | 18 | Meridrake | Lumen | Mythic | Terrifying | Striker, Support | Glasswick |  |
+| 19 | Potkin | Verdant | Common | Cute | Defender, Tactician | Mossgate | Topiarch, level 18 |
+| 20 | Topiarch | Verdant | Epic | Terrifying | Defender, Tactician | Mossgate |  |
+| 21 | Squabble | Volt | Common | Cute | Disruptor, Swift | Highgrid |  |
+| 22 | Brollop | Tidal | Common | Cute | Defender | Lowtide Locks |  |
+| 23 | Smoulderpip | Ember | Uncommon | Cute | Swift, Support | Cinder Yards |  |
+| 24 | Latchet | Neutral | Uncommon | Strange | Tactician | The Unlit Mile |  |
+| 25 | Trunkcall | Volt | Common | Strange | Support, Disruptor | Glasswick |  |
+| 26 | Wadelight | Lumen | Rare | Strange | Support, Tactician | Lowtide Locks |  |
+| 27 | Mildread | Verdant | Uncommon | Terrifying | Disruptor | Highgrid |  |
+| 28 | Hackmare | Umbral | Rare | Terrifying | Striker, Swift | The Unlit Mile |  |
+| 29 | Gantrix | Volt | Epic | Terrifying | Striker, Tactician | Cinder Yards |  |
+| 30 | Keelhaunt | Tidal | Legendary | Terrifying | Defender, Disruptor | Lowtide Locks |  |
 
 ## Attributes at level 1
 
@@ -51,6 +63,18 @@ Leaving energy aside, a creature that can still evolve has 300 points in total, 
 | Marrowick | 56 | 72 | 44 | 46 | 70 | 72 | 6 |
 | Tenebrick | 96 | 74 | 90 | 16 | 38 | 46 | 4 |
 | Meridrake | 64 | 70 | 58 | 60 | 56 | 52 | 6 |
+| Potkin | 64 | 36 | 66 | 30 | 46 | 58 | 4 |
+| Topiarch | 84 | 72 | 86 | 28 | 42 | 48 | 5 |
+| Squabble | 50 | 54 | 42 | 82 | 74 | 58 | 5 |
+| Brollop | 80 | 40 | 82 | 44 | 48 | 66 | 4 |
+| Smoulderpip | 52 | 56 | 40 | 88 | 64 | 60 | 5 |
+| Latchet | 62 | 58 | 78 | 40 | 72 | 50 | 5 |
+| Trunkcall | 84 | 46 | 64 | 34 | 62 | 70 | 5 |
+| Wadelight | 56 | 52 | 44 | 54 | 90 | 64 | 6 |
+| Mildread | 78 | 58 | 52 | 34 | 56 | 82 | 5 |
+| Hackmare | 62 | 88 | 46 | 92 | 42 | 30 | 4 |
+| Gantrix | 54 | 92 | 50 | 48 | 78 | 38 | 6 |
+| Keelhaunt | 92 | 66 | 94 | 18 | 40 | 50 | 4 |
 
 ## Abilities
 
@@ -74,3 +98,15 @@ Leaving energy aside, a creature that can still evolve has 300 points in total, 
 | Marrowick | Cold Hand | Borrowed Breath | Snuff Out | Last Candle |
 | Tenebrick | Brick Fist | Eviction | Lock-In | Load Bearing |
 | Meridrake | Waking Strike | Fault Line | First Light | Older Than Roads |
+| Potkin | Trowel Tap | Under the Pot | Plant Ahead | Deep Roots |
+| Topiarch | Shear Claw | Hedge Maze | Hard Prune | Deep Roots |
+| Squabble | Crackle Peck | Crossed Lines | Retune | Good Reception |
+| Brollop | Drip Flick | Room Under Here | Inside Out | Waterproof |
+| Smoulderpip | Cinder Sneeze | Bellows Beat | Flue Dive | Warm Air |
+| Latchet | Key Scratch | Double-Locked | Skeleton Key | Spare Key |
+| Trunkcall | Receiver Swing | Wrong Number | Call Home | Long Distance |
+| Wadelight | Lamplit Jab | Pool of Light | Follow the Lamp | Dusk till Dawn |
+| Mildread | Damp Patch | Black Spores | Behind the Paper | Rising Damp |
+| Hackmare | Iron Hoof | Last Fare | No Return | Meter Running |
+| Gantrix | Hook Strike | Magnet On | Magnet Off | Dead Still |
+| Keelhaunt | Anchor Drag | Sunken Hull | All Hands | Waterlogged |

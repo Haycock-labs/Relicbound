@@ -17,8 +17,7 @@ Phases come from section 17 of the Master Specification.
 
 ## Left to do in Phase 2
 
-- 12 more creatures: 5 cute, 2 strange and 5 terrifying, to reach 30.
-- Finished card artwork, with each creature in its habitat. Current art is placeholder.
+- Finished card artwork, with each creature in its habitat. Current art is placeholder. Briefs for creatures 19 to 30 are in [CREATURE_ART_BRIEFS.md](CREATURE_ART_BRIEFS.md).
 - The description on the card itself. Today it is in the Codex entry.
 - Rarity and role filters, sorting by level, favourites and side-by-side comparison.
 - Discovery details and research progress in Codex entries.
