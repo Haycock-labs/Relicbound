@@ -1,0 +1,96 @@
+/* Design tokens. Every colour, size and duration used in the game comes from here. */
+:root {
+  /* Midnight ink */
+  --ink-950: #050810;
+  --ink-900: #080d18;
+  --ink-850: #0c1322;
+  --ink-800: #111b2e;
+  --ink-700: #1a2842;
+  --ink-600: #2a3c5e;
+  --hairline: rgb(150 185 235 / .15);
+  --hairline-strong: rgb(150 185 235 / .32);
+
+  /* Text */
+  --text: #edf4fc;
+  --text-soft: #b4c4da;
+  --text-faint: #8a9cb8;
+
+  /* The two Fracture lines */
+  --jade: #3fe0a5;
+  --jade-bright: #8ff5d0;
+  --blue: #3d8bff;
+  --blue-bright: #8dbcff;
+  --lamp: #ffcf7a;
+  --danger: #ff8a80;
+
+  /* Elements */
+  --verdant: #6fdc84;
+  --ember: #ff8f4d;
+  --umbral: #9a92ff;
+  --tidal: #4cc4f2;
+  --volt: #ffe04d;
+  --lumen: #ffe9c2;
+  --neutral: #b9b6cf;
+
+  /* Rarity */
+  --common: #a9b8cc;
+  --uncommon: #3fe0a5;
+  --rare: #62a4ff;
+  --epic: #c08bff;
+  --legendary: #ffcf7a;
+  --mythic: #ff7fb2;
+
+  /* Type */
+  --font-display: "Grenze Gotisch", "Iowan Old Style", Georgia, serif;
+  --font-ui: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --text-xs: .8125rem;
+  --text-sm: .9rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --title-sm: 1.5rem;
+  --title-md: 2.125rem;
+  --title-lg: clamp(2.75rem, 11vw, 3.75rem);
+
+  /* Space */
+  --s1: .25rem;
+  --s2: .5rem;
+  --s3: .75rem;
+  --s4: 1rem;
+  --s5: 1.5rem;
+  --s6: 2rem;
+  --s7: 3rem;
+
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 22px;
+  --tap: 46px;
+
+  --ease: cubic-bezier(.2, .75, .25, 1);
+  --fast: 160ms;
+  --medium: 320ms;
+
+  /* Safe areas, never smaller than the normal page margin */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --gutter: 1.125rem;
+  --nav-size: 66px;
+
+  --el: var(--jade);
+}
+
+[data-element="verdant"] { --el: var(--verdant); }
+[data-element="ember"] { --el: var(--ember); }
+[data-element="umbral"] { --el: var(--umbral); }
+[data-element="tidal"] { --el: var(--tidal); }
+[data-element="volt"] { --el: var(--volt); }
+[data-element="lumen"] { --el: var(--lumen); }
+[data-element="neutral"] { --el: var(--neutral); }
+
+[data-rarity="common"] { --rarity: var(--common); }
+[data-rarity="uncommon"] { --rarity: var(--uncommon); }
+[data-rarity="rare"] { --rarity: var(--rare); }
+[data-rarity="epic"] { --rarity: var(--epic); }
+[data-rarity="legendary"] { --rarity: var(--legendary); }
+[data-rarity="mythic"] { --rarity: var(--mythic); }

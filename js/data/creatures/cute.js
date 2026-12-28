@@ -1,0 +1,36 @@
+/** Small, friendly creatures most recruits meet first. */
+export const CUTE_CREATURES = [
+  {
+    id: 'puddlemote', number: 7, name: 'Puddlemote', epithet: 'Last Drop of the Storm',
+    description: 'Each one is the final drop of a rainstorm that did not want to stop falling. It carries its puddle everywhere and is hurt if you step around it.',
+    element: 'tidal', rarity: 'common', category: 'cute', roles: ['support'], habitat: 'lowtide-locks',
+    attributes: { health: 72, attack: 36, defence: 56, speed: 52, accuracy: 60, resistance: 84, energy: 5 },
+    abilities: ['splash-hello', 'ripple-ward', 'cool-rain', 'puddle-jump'],
+    personality: { temperament: 'Cheerful', traits: ['Friendly', 'Splashy', 'Bad at goodbyes'], lines: ['Puddlemote bounces, and now your shoes are wet.'] },
+    evolution: null,
+    rumour: 'One puddle by the locks never dries, and is never in the same place.',
+    alt: 'A smiling blue water droplet with pink gill frills, sitting in its own puddle.',
+  },
+  {
+    id: 'wickmoth', number: 8, name: 'Wickmoth', epithet: 'Keeper of Lit Windows',
+    description: 'The circles on its wings are not patterns. They are windows, and if you look closely there is a light on in each one.',
+    element: 'lumen', rarity: 'common', category: 'cute', roles: ['support', 'swift'], habitat: 'highgrid',
+    attributes: { health: 46, attack: 60, defence: 40, speed: 84, accuracy: 80, resistance: 50, energy: 5 },
+    abilities: ['glint', 'lamp-dance', 'light-left-on', 'porch-light'],
+    personality: { temperament: 'Dreamy', traits: ['Distractible', 'Kind', 'Drawn to kitchens'], lines: ['Wickmoth lands on the light switch and looks at you.'] },
+    evolution: null,
+    rumour: 'A lit window has been seen crossing the sky above Highgrid.',
+    alt: 'A fluffy cream moth with large violet eyes and glowing round windows on its wings.',
+  },
+  {
+    id: 'cobblet', number: 9, name: 'Cobblet', epithet: 'The Slowest Road',
+    description: 'It has been walking to the other side of the city since before the city had another side. Do not offer to carry it. You cannot, and it will be embarrassed for you.',
+    element: 'neutral', rarity: 'common', category: 'cute', roles: ['defender'], habitat: 'mossgate',
+    attributes: { health: 82, attack: 52, defence: 92, speed: 20, accuracy: 50, resistance: 64, energy: 3 },
+    abilities: ['kerb-roll', 'set-in-stone', 'make-way', 'load-bearing'],
+    personality: { temperament: 'Unhurried', traits: ['Dependable', 'Stubborn', 'Good listener'], lines: ['Cobblet has taken one whole step towards you.'] },
+    evolution: null,
+    rumour: 'The cobbles on one lane are in a different order every morning.',
+    alt: 'A tortoise-like creature with a kind face and a shell of rounded, mossy cobblestones.',
+  },
+];
