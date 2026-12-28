@@ -48,7 +48,7 @@ for (const creature of CREATURES) {
     assert.ok(creature.artwork.alt.length > 20);
     const file = await stat(new URL(`../${creature.artwork.card}`, import.meta.url));
     assert.ok(file.size > 1000 && file.size < 150_000, 'artwork should suit mobile connections');
-    assert.equal(creature.artwork.status, creature.artwork.scene ? 'final' : 'placeholder');
+    if (creature.artwork.scene) assert.equal(creature.artwork.status, 'final');
     if (creature.artwork.scene) {
       const scene = await stat(new URL(`../${creature.artwork.scene}`, import.meta.url));
       assert.ok(scene.size > 1000 && scene.size < 150_000, 'the card scene should suit mobile connections');

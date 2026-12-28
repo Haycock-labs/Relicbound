@@ -9,7 +9,8 @@ export const CUTE_CREATURES = [
     personality: { temperament: 'Cheerful', traits: ['Friendly', 'Splashy', 'Bad at goodbyes'], lines: ['Puddlemote bounces, and now your shoes are wet.'] },
     evolution: null,
     rumour: 'One puddle by the locks never dries, and is never in the same place.',
-    alt: 'A smiling blue water droplet with pink gill frills, sitting in its own puddle.',
+    painted: true,
+    alt: 'A small see-through blue amphibian made of water, with big eyes, seafoam green fins, a glowing cyan swirl on its forehead and a tail like a splash.',
   },
   {
     id: 'wickmoth', number: 8, name: 'Wickmoth', epithet: 'Keeper of Lit Windows',

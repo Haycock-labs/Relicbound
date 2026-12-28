@@ -28,8 +28,8 @@ Every card uses the painted frame in `assets/cards/frames/relic-frame.webp` (832
 
 | File in `assets/creatures/<id>/` | What it is |
 | --- | --- |
-| `<id>-card.webp` | The creature alone, 720 x 720, transparent. Used on every screen |
-| `<id>-scene.webp` | The painting for the frame's window, 618 x 578, transparent at the window's cut corners. Set `painted: true` on the creature's record when you add it |
+| `<id>-card.webp` | The creature alone, 720 x 720, transparent. Used on every screen. Set `painted: true` on the creature's record once it is finished art |
+| `<id>-scene.webp` | The painting for the frame's window, 618 x 578, transparent at the window's cut corners. Set `scene: true` when you add it |
 
 The window starts 107 px from the left and 222 px from the top of the frame. A creature without a scene stands on the bare parchment. The original paintings are in `art-source/cards`.
 
