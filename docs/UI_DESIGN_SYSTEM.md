@@ -22,6 +22,13 @@ Grenze Gotisch for names and headings, in sentence case, never in capitals. Inst
 
 One component, `js/components/creature-card.js`. Rarity shows as a count of lit stops and a word, as well as the frame. Epic and above gain an inner rule. Legendary and Mythic gain an outer glow.
 
+## Browsing the collection
+
+- Search and element chips are always visible. Sorting and the other filters sit behind one button on phones and stay open on wide screens. The button counts the filters in use.
+- A favourite is a filled star, with the word for screen readers.
+- Compare marks the higher value with an arrow and heavier type, not only colour.
+- Styles are in `css/browse.css`. Cards and Codex entries are in `css/codex.css`.
+
 ## Layout
 
 - Portrait: navigation along the bottom.

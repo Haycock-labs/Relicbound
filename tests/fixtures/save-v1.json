@@ -1,0 +1,44 @@
+{
+  "app": "relicbound",
+  "version": 1,
+  "revision": 2,
+  "createdAt": "2026-12-28T20:00:00.000Z",
+  "updatedAt": "2026-12-28T20:00:00.000Z",
+  "profile": {
+    "id": "b07659eb-9999-4442-af3d-1e1606ca5ad5",
+    "name": "Recruit"
+  },
+  "starter": {
+    "creatureId": "cindrel",
+    "chosenAt": "2026-12-28T20:00:00.000Z"
+  },
+  "collection": {
+    "discovered": {
+      "mosskip": "2026-12-28T20:00:00.000Z",
+      "cindrel": "2026-12-28T20:00:00.000Z",
+      "noxling": "2026-12-28T20:00:00.000Z"
+    },
+    "owned": [
+      {
+        "id": "a91011fc-e477-4703-b14f-254aa935178a",
+        "creatureId": "cindrel",
+        "level": 1,
+        "bond": 5,
+        "origin": "starter",
+        "obtainedAt": "2026-12-28T20:00:00.000Z"
+      }
+    ],
+    "companionId": "a91011fc-e477-4703-b14f-254aa935178a"
+  },
+  "progression": {
+    "xp": 20,
+    "eveningsShared": 1,
+    "lastEvening": "2026-12-28"
+  },
+  "settings": {
+    "motion": "system",
+    "textSize": "standard",
+    "ambience": "on",
+    "codexPreview": "off"
+  }
+}
