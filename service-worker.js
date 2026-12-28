@@ -6,7 +6,7 @@
  * A test fails if they are out of date.
  */
 /* precache:start */
-const REVISION = '1ce7b8c724b5';
+const REVISION = 'a32767eef2c8';
 const FILES = [
   'assets/backgrounds/battle.svg',
   'assets/backgrounds/city.svg',

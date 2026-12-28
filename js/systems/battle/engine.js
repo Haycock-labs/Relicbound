@@ -303,7 +303,7 @@ function resolveAttack(battle, events, blocks) {
   for (const attackerId of battle.attackerIds) {
     const attacker = findOnTable(battle, attackerId);
     const blocker = blocks[attackerId] ? findOnTable(battle, blocks[attackerId]) : null;
-    events.push({ type: 'clash', cardId: attackerId, blockerId: blocker?.cardId ?? null, after: copyCard(attacker) });
+    events.push({ type: 'clash', cardId: attackerId, blockerId: blocker?.cardId ?? null, blocker: blocker && copyCard(blocker), after: copyCard(attacker) });
     if (blocker) {
       const [given, taken] = [hitFor(attacker, blocker), hitFor(blocker, attacker)];
       hurt(battle, events, blocker, given, { by: attackerId });
