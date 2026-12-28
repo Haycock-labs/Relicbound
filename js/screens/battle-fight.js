@@ -271,7 +271,7 @@ export const battleFightScreen = {
           <button type="button" class="button button--small button--primary" id="command-play" data-action="play" ${blocked ? html`aria-disabled="true"` : ''}>Play for ${costOf(card)} energy</button>`;
       }
       const { attack, defence } = getCreature(card.id).attributes;
-      if (card.side !== PLAYER) return html`${heading}<p class="hint">Attack ${attack}, defence ${defence}. ${specialText(card)}.</p>`;
+      if (card.side !== PLAYER) return html`${heading}<p class="hint">Strength ${attack}, defence ${defence}. ${specialText(card)}.</p>`;
       const blocked = specialBlocked(game.battle, card);
       return html`${heading}<p class="hint">${specialText(card)}.${blocked && SPECIAL_REASONS[blocked] ? html` <b>${SPECIAL_REASONS[blocked]}.</b>` : ''}</p>
         <button type="button" class="button button--small button--secondary" id="command-special" data-action="special" ${blocked ? html`aria-disabled="true"` : ''}>${specialOf(card).name} for ${specialOf(card).energy} energy</button>`;

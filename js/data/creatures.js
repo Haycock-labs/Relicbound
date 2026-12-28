@@ -36,13 +36,3 @@ export const getCreature = (id) => byId.get(id) ?? null;
 export const isCreatureId = (id) => byId.has(id);
 export const STARTERS = Object.freeze(CREATURES.filter((creature) => creature.starter));
 export const isStarterId = (id) => byId.get(id)?.starter === true;
-
-/** Returns the whole evolution family, earliest form first, for any member of it. */
-export function getEvolutionLine(id) {
-  let first = getCreature(id);
-  if (!first) return [];
-  while (first.evolution?.from) first = getCreature(first.evolution.from);
-  const line = [first];
-  while (line.at(-1).evolution?.to) line.push(getCreature(line.at(-1).evolution.to.id));
-  return line;
-}

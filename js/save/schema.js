@@ -8,7 +8,7 @@ import { isOpponentId } from '../data/opponents.js';
 import { cleanText, isDayKey, isPlainObject, oneOf, toInteger, toTimestamp } from '../utils/validation.js';
 import { migrate } from './migrations.js';
 
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 export const MAX_NAME_LENGTH = 20;
 export const MAX_LEVEL = 50;
 export const MAX_BOND = 100;

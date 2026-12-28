@@ -3,7 +3,7 @@
  * see docs/GAME_DESIGN.md. A deck is eight Relics, two copies of each.
  *
  * skill  a key of SKILLS in js/systems/battle/opponent.js
- * No opponent uses a starter's evolved form, a Legendary or a Mythic, so those are still a surprise.
+ * No opponent uses Withypede, Strikehare, Shuttersloth, a Legendary or a Mythic, so those are still a surprise.
  */
 export const OPPONENTS = Object.freeze([
   {

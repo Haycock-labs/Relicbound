@@ -3,6 +3,7 @@ import { getAbility } from '../data/abilities.js';
 import { ATTRIBUTES, ELEMENTS, RARITIES } from '../data/elements.js';
 import { formatNumber } from '../utils/formatting.js';
 import { assetUrl, html } from '../utils/dom.js';
+import { attackPower } from '../systems/battle-rules.js';
 import { creatureArt, moveEffects } from './creature-parts.js';
 import { icon } from './icons.js';
 
@@ -18,9 +19,13 @@ const frame = () => html`<img class="relic-card__frame" src="${assetUrl('assets/
 
 const elementSocket = (elementId) => html`<span class="relic-card__element">${icon(elementId)}<span class="sr-only">${ELEMENTS[elementId].name}</span></span>`;
 
-/** Takes the place of the smallest text when the card is compact. */
-const compactNote = (creature, level) => html`<span class="relic-card__note"><span>${formatNumber(creature.number)}</span>
-  <span>${level ? `Level ${level}` : ELEMENTS[creature.element].name}</span></span>`;
+/** What the card hits for with its free attack. The battle table shows the same number. */
+const attackOf = (creature) => attackPower(getAbility(creature.abilities[0]));
+const onSocket = (creature, id) => (id === 'attack' ? attackOf(creature) : creature.attributes[id]);
+
+/** On a compact card these take the place of the moves: the two numbers to pick a card by. */
+const keyNumbers = (creature) => html`<span class="relic-card__note" aria-hidden="true"><span>${icon('attack')}Attack <b>${attackOf(creature)}</b></span>
+  <span>${icon('health')}HP <b>${creature.attributes.health}</b></span></span>`;
 
 /**
  * The card for a discovered creature. Painted creatures fill the frame's window with their
@@ -36,10 +41,10 @@ export const framedCard = ({ creature, level = null, lazy = false }) => {
     <span class="relic-card__number">${formatNumber(creature.number)}</span>
     ${elementSocket(creature.element)}
     <span class="relic-card__rarity">${RARITIES[creature.rarity].name}</span>
-    ${FRAME_ATTRIBUTES.map(({ id, name }) => html`<span class="relic-card__stat" data-stat="${id}">${icon(id)}<b><span class="sr-only">${name} </span>${creature.attributes[id]}</b></span>`)}
+    ${FRAME_ATTRIBUTES.map(({ id, name }) => html`<span class="relic-card__stat" data-stat="${id}">${icon(id)}<b><span class="sr-only">${id === 'attack' ? 'Attack' : name} </span>${onSocket(creature, id)}</b></span>`)}
     <span class="relic-card__text"><em>${creature.epithet}</em>${creature.abilities.map(getAbility).filter(({ slot }) => slot !== 'passive').map(frameMove)}</span>
-    <span class="relic-card__level">${level ? `Level ${level}` : 'Not bonded'}</span>
-    ${compactNote(creature, level)}
+    <span class="relic-card__level" ${level ? '' : html`data-none`}>${level ? `Level ${level}` : 'Not bonded'}</span>
+    ${keyNumbers(creature)}
   </div>`;
 };
 
@@ -49,7 +54,7 @@ const unknownCard = (creature) => html`<div class="relic-card relic-card--unknow
     ${creatureArt(creature, { silhouette: true, lazy: true, className: 'relic-card__figure' })}
     <strong class="relic-card__name">Undiscovered</strong>
     ${elementSocket(creature.element)}
-    ${compactNote(creature)}
+    <span class="relic-card__note"><span>${formatNumber(creature.number)}</span><span>${ELEMENTS[creature.element].name}</span></span>
   </div>`;
 
 /** A card in the collection. `level` is the player's own copy, or null when the creature is not bonded. */

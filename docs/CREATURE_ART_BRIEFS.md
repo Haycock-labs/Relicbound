@@ -1,6 +1,6 @@
 # Creature art briefs
 
-What to draw for creatures 19 to 30. Each has placeholder art in the game today, drawn from vectors in `art-source/creatures/`. The placeholder shows the idea and the outline, and the finished art does not have to match it.
+What to draw for creatures 2, 4, 6 and 19 to 30. Creatures 8 to 18 are described by the `alt` text in `js/data/creatures/`. Each has placeholder art in the game today, drawn from vectors in `art-source/creatures/`. The placeholder shows the idea and the outline, and the finished art does not have to match it.
 
 ## For every creature
 
@@ -18,7 +18,6 @@ What to draw for creatures 19 to 30. Each has placeholder art in the game today,
 - **Pot:** old terracotta, one crack, patches of moss. A seedling grows through the drainage hole and its tip glows pale green.
 - **Mood:** peeping out, hopeful and wary. Large green eyes in the shade of the rim.
 - **Setting:** a vegetable allotment behind terraced houses, among rows of ordinary pots.
-- **Keep in mind:** it grows into Topiarch, so reuse the same terracotta and the same green glow.
 
 ### 21. Squabble (`squabble`), Volt
 
@@ -46,6 +45,30 @@ What to draw for creatures 19 to 30. Each has placeholder art in the game today,
 - **Glow:** ember orange in the pleats, and a few drifting sparks.
 
 ## Strange
+
+### 2. Withypede (`withypede`), Verdant
+
+- **Outline:** a long, high-arched centipede on many thin stick legs, with curling feelers.
+- **Body:** woven willow, like a garden basket, in warm browns. Its back is open, and carrots, tomatoes, beans and leaves grow out of it.
+- **Mood:** generous and busy. Bright green eyes in a woven face.
+- **Setting:** an allotment at dusk, among bean canes and sheds.
+- **Glow:** soft green, from between the woven canes.
+
+### 4. Strikehare (`strikehare`), Ember
+
+- **Outline:** a lean hare at full stretch, with very long ears that end in round match heads.
+- **Body:** pale split matchwood with visible grain. The flanks are dark strips of striking paper. The ear tips are red and burning.
+- **Mood:** reckless. Wide orange eyes, looking ahead.
+- **Setting:** the brick wall of an old kiln yard at night, with a line of sparks behind it.
+- **Glow:** orange flame at the ears and sparks at the back feet.
+
+### 6. Shuttersloth (`shuttersloth`), Umbral
+
+- **Outline:** a sloth hanging from a lamp post arm by long hooked claws, with a square ribbed back.
+- **Body:** shaggy violet-grey fur. Its back and sides are a rolled metal shop shutter, dented and scratched, with a brass padlock at the bottom.
+- **Mood:** sleepy and watchful. Half-closed violet eyes in a pale face.
+- **Setting:** an empty shopping street with one dead street lamp.
+- **Glow:** violet, leaking out between the slats.
 
 ### 24. Latchet (`latchet`), Neutral
 
@@ -78,7 +101,7 @@ What to draw for creatures 19 to 30. Each has placeholder art in the game today,
 ### 20. Topiarch (`topiarch`), Verdant
 
 - **Outline:** a huge ape-like shape with heavy shoulders, long arms, blades for hands and a clipped cone of hedge on each shoulder.
-- **Body:** a dense, dark green garden hedge, cut into flat shapes in some places and growing wild in others. The chest has a hollow with pale roots inside. The fingers are rusty garden shears. A broken terracotta rim sits around its neck: the last piece of its pot.
+- **Body:** a dense, dark green garden hedge, cut into flat shapes in some places and growing wild in others. The chest has a hollow with pale roots inside. The fingers are rusty garden shears.
 - **Face:** cut deep into the leaves. Sloping black eye holes with a point of green light, and thorns for teeth.
 - **Mood:** offended authority. It is looking down at you.
 - **Setting:** the middle of a hedge maze under the moon, with tidy hedges behind it.

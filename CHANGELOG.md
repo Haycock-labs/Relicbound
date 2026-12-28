@@ -2,8 +2,11 @@
 
 ## Unreleased
 
+- Cards in the collection and deck builder say their attack and HP in the middle, in place of the element. The attack number is now the same one the battle table shows. The attribute behind it is called Strength.
+- No creature evolves or is related to another. Withypede, Strikehare and Shuttersloth, with placeholder artwork, replace Brackenstride, Kilnmarten and Noctavane. The save format is now version 5.
+- The first two opponents keep a creature back and block. Before, they attacked with everything.
 - The collection shows every creature on the painted card frame.
-- Painted artwork for Brackenstride, Kilnmarten, Noctavane and Puddlemote.
+- Painted artwork for Puddlemote.
 - Collection: filter by rarity and role, and sort by number, name, level or rarity.
 - Favourites, marked with a star and kept in the save. The save format is now version 2, and version 1 saves are upgraded when opened.
 - Battles against six computer opponents are now a card game, which replaces the 5 × 5 grid. Build a deck of eight Relics, draw cards, spend energy, attack and block. Eight charms are new. Element advantages and passives are not in yet.
@@ -17,7 +20,7 @@
 
 First playable milestone.
 
-- 12 more creatures with placeholder artwork and 47 more abilities, which completes the first roster of 30: 10 cute, 10 strange and 10 terrifying. Potkin evolves into Topiarch. Art briefs are in `docs/CREATURE_ART_BRIEFS.md`.
+- 12 more creatures with placeholder artwork and 47 more abilities, which completes the first roster of 30: 10 cute, 10 strange and 10 terrifying. Art briefs are in `docs/CREATURE_ART_BRIEFS.md`.
 - App shell with loading screen, main menu, six-stop navigation and settings, for portrait and landscape.
 - 18 original creatures, 15 of them still with placeholder artwork, 64 data-driven abilities and six districts.
 - Starter selection with Mosskip, Cindrel and Noxling.

@@ -61,13 +61,17 @@
 .relic-card--unknown :is(.relic-card__name, .relic-card__element, .relic-card__note) { color: #f1e4c8; }
 /* Compact: on a card this narrow the small print goes, and what stays is drawn larger. */
 @container (max-width: 240px) {
-  .relic-card > :is(.relic-card__number, .relic-card__text, .relic-card__level), .relic-card__stat .icon { display: none; }
+  .relic-card > :is(.relic-card__text, .relic-card__level[data-none]), .relic-card__stat .icon { display: none; }
+  .relic-card__number { font-size: 5.4cqw; }
+  .relic-card__level { font-size: 5.4cqw; }
   .relic-card__name { font-size: 10.5cqw; }
   .relic-card__element .icon { width: 10cqw; height: 10cqw; }
   .relic-card__rarity { font-size: max(.69rem, 7cqw); }
   .relic-card__stat b { font-size: max(.6rem, 6.6cqw); }
-  .relic-card > .relic-card__note { display: flex; flex-direction: column; left: 16%; top: 75.5%; width: 68%; height: 14%; font-size: max(.75rem, 7.6cqw); font-weight: 500; }
-  .relic-card__note span:first-child { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .relic-card > .relic-card__note { display: flex; flex-direction: column; left: 16%; top: 75.5%; width: 68%; height: 14%; gap: .6cqw; font-size: 9cqw; font-weight: 600; }
+  .relic-card__note > span { display: flex; align-items: center; gap: 2cqw; font-variant-numeric: tabular-nums; }
+  .relic-card__note b { font-size: 11cqw; font-weight: 800; }
+  .relic-card__note .icon { width: 8cqw; height: 8cqw; stroke-width: 2.4; }
 }
 
 /* Detail */
@@ -86,11 +90,6 @@
 .bond-panel > p { display: flex; align-items: center; gap: var(--s2); font-size: var(--text-sm); }
 .bond-panel .icon { color: var(--jade); }
 .rumour { padding: var(--s2) 0 var(--s2) var(--s4); border-left: 3px solid var(--el); font-size: 1.3rem; line-height: 1.4; }
-.evolution { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
-.evolution a { display: grid; justify-items: center; text-align: center; padding: var(--s3); border-radius: var(--radius); border: 1px solid var(--hairline-strong); color: var(--text); text-decoration: none; background: rgb(5 8 16 / .5); }
-.evolution a[aria-current] { border-color: var(--el); }
-.evolution .art { max-width: 130px; }
-.evolution small { color: var(--text-soft); font-size: var(--text-xs); }
 @media (orientation: landscape) and (max-height: 560px), (min-width: 900px) {
   .detail { display: grid; grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 1.1fr); column-gap: var(--s6); max-width: 1240px; margin-inline: auto; background: radial-gradient(46% 70% at 25% 42%, color-mix(in srgb, var(--el) 26%, transparent), transparent); }
   .detail__bar { grid-column: 1 / -1; }

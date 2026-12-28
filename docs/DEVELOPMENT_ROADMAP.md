@@ -17,7 +17,7 @@ Phases come from section 17 of the Master Specification.
 
 ## Left to do in Phase 2
 
-- Finished card artwork, with each creature in its habitat, for the other 23 creatures. Mosskip, Cindrel and Noxling are done. Brackenstride, Kilnmarten, Noctavane and Puddlemote have finished art but no habitat scene, so they stand on bare parchment. Briefs for creatures 19 to 30 are in [CREATURE_ART_BRIEFS.md](CREATURE_ART_BRIEFS.md).
+- Finished card artwork for 26 creatures. Mosskip, Cindrel and Noxling are done. Puddlemote has finished art but no habitat scene, so it stands on bare parchment. Briefs are in [CREATURE_ART_BRIEFS.md](CREATURE_ART_BRIEFS.md).
 - The description on the card itself. Today it is in the Codex entry.
 - Distinct rarity versions of the painted card frame. Today every rarity shares one frame and is named on it.
 - Discovery details and research progress in Codex entries.
@@ -31,6 +31,10 @@ Phases come from section 17 of the Master Specification.
 - Rewards for winning, which belong with Phase 5. Today a battle adds the creatures you see to the Codex and opens the next opponent.
 - Choosing charms for a deck. Today every deck has one of each.
 - Keeping a battle when the game is closed. Today it is lost, and nothing else is.
+
+## Decided for Phase 5
+
+- Levels unlock card frames and effects only. See [PROGRESSION_SYSTEM.md](PROGRESSION_SYSTEM.md).
 
 ## Documents to write when their phase starts
 

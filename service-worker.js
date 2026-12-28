@@ -6,13 +6,12 @@
  * A test fails if they are out of date.
  */
 /* precache:start */
-const REVISION = '29cba2256b67';
+const REVISION = '1ce7b8c724b5';
 const FILES = [
   'assets/backgrounds/battle.svg',
   'assets/backgrounds/city.svg',
   'assets/backgrounds/sanctuary.svg',
   'assets/cards/frames/relic-frame.webp',
-  'assets/creatures/brackenstride/brackenstride-card.webp',
   'assets/creatures/brollop/brollop-card.webp',
   'assets/creatures/cindrel/cindrel-card.webp',
   'assets/creatures/cindrel/cindrel-scene.webp',
@@ -23,21 +22,21 @@ const FILES = [
   'assets/creatures/hackmare/hackmare-card.webp',
   'assets/creatures/hushbell/hushbell-card.webp',
   'assets/creatures/keelhaunt/keelhaunt-card.webp',
-  'assets/creatures/kilnmarten/kilnmarten-card.webp',
   'assets/creatures/latchet/latchet-card.webp',
   'assets/creatures/marrowick/marrowick-card.webp',
   'assets/creatures/meridrake/meridrake-card.webp',
   'assets/creatures/mildread/mildread-card.webp',
   'assets/creatures/mosskip/mosskip-card.webp',
   'assets/creatures/mosskip/mosskip-scene.webp',
-  'assets/creatures/noctavane/noctavane-card.webp',
   'assets/creatures/noxling/noxling-card.webp',
   'assets/creatures/noxling/noxling-scene.webp',
   'assets/creatures/panewhorl/panewhorl-card.webp',
   'assets/creatures/potkin/potkin-card.webp',
   'assets/creatures/puddlemote/puddlemote-card.webp',
+  'assets/creatures/shuttersloth/shuttersloth-card.webp',
   'assets/creatures/smoulderpip/smoulderpip-card.webp',
   'assets/creatures/squabble/squabble-card.webp',
+  'assets/creatures/strikehare/strikehare-card.webp',
   'assets/creatures/tenebrick/tenebrick-card.webp',
   'assets/creatures/tickspindle/tickspindle-card.webp',
   'assets/creatures/topiarch/topiarch-card.webp',
@@ -45,6 +44,7 @@ const FILES = [
   'assets/creatures/trunkcall/trunkcall-card.webp',
   'assets/creatures/wadelight/wadelight-card.webp',
   'assets/creatures/wickmoth/wickmoth-card.webp',
+  'assets/creatures/withypede/withypede-card.webp',
   'assets/fonts/grenze-gotisch-latin-wght-normal.woff2',
   'assets/fonts/instrument-sans-latin-wght-normal.woff2',
   'assets/icons/apple-touch-icon.png',

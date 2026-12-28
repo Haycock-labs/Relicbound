@@ -2,7 +2,7 @@
 import { framedCard } from '../components/creature-card.js';
 import { abilityList, attributeList, creatureArt, damageRule, elementTag, personalityBlock, progressLine, rarityLine, roleList } from '../components/creature-parts.js';
 import { icon } from '../components/icons.js';
-import { CREATURES, getCreature, getEvolutionLine } from '../data/creatures.js';
+import { CREATURES, getCreature } from '../data/creatures.js';
 import { getDistrict } from '../data/districts.js';
 import { CATEGORIES, ELEMENTS } from '../data/elements.js';
 import { MAX_BOND } from '../save/schema.js';
@@ -11,19 +11,7 @@ import { bondRank } from '../systems/progression.js';
 import { html, onAction } from '../utils/dom.js';
 import { formatDate, formatNumber } from '../utils/formatting.js';
 
-const evolutionSection = (creature, isKnown) => {
-  const line = getEvolutionLine(creature.id);
-  if (line.length < 2) return html`<h2>Evolution</h2><p>${creature.name} has no known evolution.</p>`;
-  return html`<h2>Evolution</h2><ol class="evolution">${line.map((form) => {
-    const known = isKnown(form.id);
-    const from = form.evolution.from && getCreature(form.evolution.from);
-    return html`<li><a href="#/collection/${form.id}" data-element="${form.element}" ${form.id === creature.id ? html`aria-current="true"` : ''}>
-      ${creatureArt(form, { silhouette: !known })}<strong>${known ? form.name : 'Undiscovered'}</strong>
-      <small>${from ? `From level ${from.evolution.to.level}` : 'First form'}</small></a></li>`;
-  })}</ol>`;
-};
-
-const knownDetails = (creature, save, isKnown) => {
+const knownDetails = (creature, save) => {
   const owned = getOwned(save, creature.id);
   return html`<h1 class="creature-name">${creature.name}</h1><p class="epithet">${creature.epithet}</p>
     <div class="facts">${elementTag(creature.element)}${rarityLine(creature.rarity)}<span>${roleList(creature.roles)}</span><span>${CATEGORIES[creature.category].name}</span></div>
@@ -36,8 +24,7 @@ const knownDetails = (creature, save, isKnown) => {
     <h2>Attributes</h2>${attributeList(creature.attributes)}
     <h2>Attacks and abilities</h2>${abilityList(creature.abilities)}${damageRule()}
     <h2>Personality</h2>${personalityBlock(creature.personality)}
-    <h2>Found in</h2><p>${getDistrict(creature.habitat).name}</p>
-    ${evolutionSection(creature, isKnown)}`;
+    <h2>Found in</h2><p>${getDistrict(creature.habitat).name}</p>`;
 };
 
 const unknownDetails = (creature) => html`<h1 class="creature-name">Undiscovered</h1>
@@ -55,8 +42,7 @@ export const creatureScreen = {
   render({ store }, { id }) {
     const save = store.state;
     const creature = getCreature(id);
-    const isKnown = (creatureId) => isRevealed(save, creatureId);
-    const known = isKnown(id);
+    const known = isRevealed(save, id);
     const index = CREATURES.indexOf(creature);
     const sibling = (offset, label, name) => {
       const other = CREATURES[index + offset];
@@ -68,7 +54,7 @@ export const creatureScreen = {
         <span class="detail__pager">${sibling(-1, 'Previous', 'back')}<span>${formatNumber(creature.number)}</span>${sibling(1, 'Next', 'next')}</span></header>
       <div class="detail__stage ${known ? 'detail__stage--card' : ''}"><span class="detail__glyph" aria-hidden="true">${icon(creature.element)}</span>
         ${known ? framedCard({ creature, level: getOwned(save, id)[0]?.level }) : creatureArt(creature, { silhouette: true, className: 'art--float' })}</div>
-      <div class="detail__body">${known ? knownDetails(creature, save, isKnown) : unknownDetails(creature)}</div>
+      <div class="detail__body">${known ? knownDetails(creature, save) : unknownDetails(creature)}</div>
     </article>`;
   },
   mount(root, { store }, { id }) {
