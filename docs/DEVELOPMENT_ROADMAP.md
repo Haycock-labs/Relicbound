@@ -19,7 +19,6 @@ Phases come from section 17 of the Master Specification.
 
 - Finished card artwork, with each creature in its habitat. Current art is placeholder. Briefs for creatures 19 to 30 are in [CREATURE_ART_BRIEFS.md](CREATURE_ART_BRIEFS.md).
 - The description on the card itself. Today it is in the Codex entry.
-- Rarity and role filters, sorting by level, favourites and side-by-side comparison.
 - Discovery details and research progress in Codex entries.
 
 ## Documents to write when their phase starts

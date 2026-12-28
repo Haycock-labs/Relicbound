@@ -7,6 +7,7 @@ import { isCreatureId } from './data/creatures.js';
 import { Router } from './router.js';
 import { battleScreen } from './screens/battle.js';
 import { collectionScreen } from './screens/collection.js';
+import { compareScreen } from './screens/compare.js';
 import { creatureScreen } from './screens/creature.js';
 import { exploreScreen } from './screens/explore.js';
 import { homeScreen } from './screens/home.js';
@@ -32,6 +33,9 @@ const ROUTES = [
   { path: 'explore', screen: exploreScreen },
   { path: 'collection', screen: collectionScreen },
   { path: 'collection/:id', screen: creatureScreen },
+  { path: 'compare', screen: compareScreen },
+  { path: 'compare/:id', screen: compareScreen },
+  { path: 'compare/:id/:other', screen: compareScreen },
   { path: 'battle', screen: battleScreen },
   { path: 'sanctuary', screen: sanctuaryScreen },
   { path: 'profile', screen: profileScreen },

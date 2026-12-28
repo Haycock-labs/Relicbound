@@ -4,8 +4,13 @@
  * To change the save shape: raise SAVE_VERSION in schema.js, add the step here, and add
  * a test with a real example of the old document. Never edit a step that has shipped.
  */
+import { isPlainObject } from '../utils/validation.js';
+
 export const MIGRATIONS = Object.freeze({
-  // 1: (save) => ({ ...save, newField: ... }),
+  /** Version 2 adds favourites. A damaged collection is left for validation to repair. */
+  1: (save) => (isPlainObject(save.collection)
+    ? { ...save, collection: { ...save.collection, favourites: [] } }
+    : save),
 });
 
 export function migrate(input, targetVersion, steps = MIGRATIONS) {
