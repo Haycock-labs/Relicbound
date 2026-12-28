@@ -2,14 +2,15 @@
 export const STARTER_CREATURES = [
   {
     id: 'mosskip', number: 1, name: 'Mosskip', epithet: 'The Paving Sprite', starter: true,
-    description: 'Mosskips grow in the cracks between paving slabs, and one spring night they pull up their roots and wander off. The markings on its side glow when it trusts whoever is nearby.',
+    description: 'Mosskips grow in the cracks between paving slabs, and one spring night they pull up their roots and wander off. The marking on its brow glows when it trusts whoever is nearby.',
     element: 'verdant', rarity: 'uncommon', category: 'cute', roles: ['defender', 'support'], habitat: 'mossgate',
     attributes: { health: 62, attack: 38, defence: 60, speed: 42, accuracy: 44, resistance: 54, energy: 4 },
     abilities: ['spring-heel', 'dewlight', 'moss-wall', 'soft-landing'],
-    personality: { temperament: 'Friendly', traits: ['Curious', 'Cautious', 'Protective'], lines: ['Mosskip tilts one ear and leans into your hand.', 'It has brought you a pebble. It is a very good pebble.', 'The bud on its head glows a little brighter.'] },
+    personality: { temperament: 'Friendly', traits: ['Curious', 'Cautious', 'Protective'], lines: ['Mosskip tilts one ear and leans into your hand.', 'It has brought you a pebble. It is a very good pebble.', 'The marking on its brow glows a little brighter.'] },
     evolution: { from: null, to: { id: 'brackenstride', level: 16 } },
     rumour: 'Something small has been leaving root-shaped footprints between the paving slabs.',
-    alt: 'A small mossy four-legged creature with leaf ears, root-like feet, a glowing bud on its head and glowing swirls on its side.',
+    painted: true,
+    alt: 'A small mossy four-legged creature with leaf ears, amber eyes, root-like feet, a curled tail and a glowing green swirl on its brow. Ferns, clover and glowing mushrooms grow on its back.',
   },
   {
     id: 'brackenstride', number: 2, name: 'Brackenstride', epithet: 'Warden of Small Greens', starter: false,
@@ -31,7 +32,8 @@ export const STARTER_CREATURES = [
     personality: { temperament: 'Brave', traits: ['Energetic', 'Competitive', 'Secretly sentimental'], lines: ['Cindrel has already raced you to the door and won.', 'It flicks its tail and pretends it was not waiting for you.', 'A small, warm weight settles against your leg.'] },
     evolution: { from: null, to: { id: 'kilnmarten', level: 16 } },
     rumour: 'A trail of warm paw prints leads out of the Cinder Yards.',
-    alt: 'A small dark fox-like creature with tall flame-tipped ears, glowing ember markings and a tail of fire.',
+    painted: true,
+    alt: 'A small four-legged creature of cracked black rock with molten light in the gaps, two horns, red eyes, and fire along its back and at the tip of its tail.',
   },
   {
     id: 'kilnmarten', number: 4, name: 'Kilnmarten', epithet: 'Heat Behind the Door', starter: false,
@@ -53,7 +55,8 @@ export const STARTER_CREATURES = [
     personality: { temperament: 'Elusive', traits: ['Curious', 'Mischievous', 'Unpredictable'], lines: ['Noxling hides behind you. You can still see all of it.', 'Two round eyes blink at you, one after the other.', 'It has learned your footsteps.'] },
     evolution: { from: null, to: { id: 'noctavane', level: 16 } },
     rumour: 'One patch of dark on the Unlit Mile is following people home.',
-    alt: 'A small floating shadow with big yellow eyes, crescent horns, stubby wings and a dusting of stars.',
+    painted: true,
+    alt: 'A small dark cat-like creature with very large ears, violet eyes, a glowing spiral on its brow, scales along its back and a tail that ends in violet light.',
   },
   {
     id: 'noctavane', number: 6, name: 'Noctavane', epithet: 'The Turning Dark', starter: false,

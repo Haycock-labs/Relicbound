@@ -10,6 +10,9 @@
   --hairline: rgb(150 185 235 / .15);
   --hairline-strong: rgb(150 185 235 / .32);
 
+  /* Ink on the parchment of the card frame */
+  --parchment-ink: #35240f;
+
   /* Text */
   --text: #edf4fc;
   --text-soft: #b4c4da;

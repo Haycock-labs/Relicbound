@@ -59,13 +59,37 @@
 .empty { display: grid; justify-items: center; gap: var(--s3); padding: var(--s7) var(--s4); text-align: center; color: var(--text-soft); }
 .empty p:first-child { font: 600 var(--title-sm)/1 var(--font-display); color: var(--text); }
 
+/* The full card. The frame is 832 x 1248 and everything on it is placed as a share of that, with type sized from the card's width. */
+.relic-card { position: relative; container-type: inline-size; aspect-ratio: 2 / 3; width: min(100%, 420px, max(260px, 42dvh)); color: var(--parchment-ink); line-height: 1.15; }
+.relic-card > * { position: absolute; }
+.relic-card__frame { inset: 0; width: 100%; height: 100%; border-radius: 4%/2.7%; box-shadow: 0 10px 34px -8px color-mix(in srgb, var(--rarity) 45%, #000); }
+.relic-card__scene { left: 12.86%; top: 17.79%; width: 74.28%; height: 46.31%; }
+.relic-card__figure.art { left: 18%; top: 20.5%; width: 64%; height: auto; }
+.relic-card > span, .relic-card__name { display: flex; align-items: center; justify-content: center; text-align: center; }
+.relic-card__name { left: 18%; top: 6.4%; width: 59%; height: 5.4%; font: 600 8.6cqw/1 var(--font-display); white-space: nowrap; }
+.relic-card__number { left: 14%; top: 13%; width: 29%; height: 2.5%; font-size: 3.9cqw; font-weight: 600; font-variant-numeric: tabular-nums; }
+.relic-card__element { left: 80%; top: 5.4%; width: 12%; height: 8%; }
+.relic-card__element .icon { width: 8cqw; height: 8cqw; }
+.relic-card__rarity { left: 26%; top: 68%; width: 48%; height: 4.5%; font-size: 5cqw; font-weight: 600; }
+.detail__stage--card { padding-block: var(--s2) var(--s4); }
+.relic-card__stat { width: 11%; height: 7.3%; flex-direction: column; }
+.relic-card__stat .icon { width: 4cqw; height: 4cqw; stroke-width: 2.2; }
+.relic-card__stat b { font-size: 4.7cqw; line-height: 1; font-variant-numeric: tabular-nums; }
+.relic-card__stat[data-stat="health"] { left: 7.4%; top: 66.6%; }
+.relic-card__stat[data-stat="attack"] { left: 81.7%; top: 66.2%; }
+.relic-card__stat[data-stat="defence"] { left: 6.9%; top: 88.6%; }
+.relic-card__stat[data-stat="speed"] { left: 82.2%; top: 88.2%; }
+.relic-card__text { left: 16%; top: 76%; width: 68%; height: 13.5%; flex-direction: column; gap: 1.2cqw; font-size: 4.3cqw; }
+.relic-card__text em { font: 600 6.4cqw/1 var(--font-display); }
+.relic-card__level { left: 33%; top: 91.2%; width: 34%; height: 3.6%; font-size: 4cqw; font-weight: 600; }
+
 /* Detail */
 .detail { min-height: 100%; padding: var(--pad-top) var(--pad-right) var(--pad-bottom) var(--pad-left); background: radial-gradient(100% 340px at 50% 170px, color-mix(in srgb, var(--el) 26%, transparent), transparent); }
 .detail__bar { display: flex; justify-content: space-between; align-items: center; }
 .detail__back { display: inline-flex; align-items: center; gap: var(--s1); min-height: var(--tap); padding-right: var(--s4); color: var(--text); font-weight: 600; text-decoration: none; }
 .detail__pager { display: flex; align-items: center; gap: var(--s3); font-variant-numeric: tabular-nums; font-weight: 600; }
 .detail__stage { position: relative; display: grid; place-items: center; isolation: isolate; }
-.detail__stage .art { width: auto; height: min(44dvh, 420px); }
+.detail__stage:not(.detail__stage--card) .art { width: auto; height: min(44dvh, 420px); }
 .detail__glyph { position: absolute; z-index: -1; width: min(82vw, 420px); color: var(--el); opacity: .12; }
 .detail__glyph .icon { width: 100%; height: auto; stroke-width: .5; }
 .detail__body { display: grid; gap: var(--s3); max-width: 62ch; margin-inline: auto; }
@@ -84,8 +108,12 @@
   .detail { display: grid; grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 1.1fr); column-gap: var(--s6); max-width: 1240px; margin-inline: auto; background: radial-gradient(46% 70% at 25% 42%, color-mix(in srgb, var(--el) 26%, transparent), transparent); }
   .detail__bar { grid-column: 1 / -1; }
   .detail__stage { position: sticky; top: var(--s4); height: 72dvh; }
-  .detail__stage .art { height: min(62dvh, 520px); max-width: 100%; }
+  .detail__stage--card { height: auto; align-self: start; }
+  .relic-card { width: min(100%, 420px, max(260px, 50dvh)); }
+  .detail__stage:not(.detail__stage--card) .art { height: min(62dvh, 520px); max-width: 100%; }
   .detail__glyph { width: min(36vw, 480px); }
   .detail__body { margin: 0; padding-top: var(--s4); align-content: start; }
 }
+/* The card is taller than a phone held sideways, so there it scrolls with the page. */
+@media (orientation: landscape) and (max-height: 560px) { .detail__stage--card { position: relative; top: 0; } }
 html[data-ambience="off"] :is(.starter__stage::before, .card__glyph, .detail__glyph) { display: none; }
