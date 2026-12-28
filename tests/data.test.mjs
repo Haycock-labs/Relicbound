@@ -5,6 +5,7 @@ import { ABILITIES, getAbility, STATUSES, TARGETS } from '../js/data/abilities.j
 import { CREATURES, getCreature, getEvolutionLine, STARTERS } from '../js/data/creatures.js';
 import { DISTRICTS, getDistrict } from '../js/data/districts.js';
 import { ATTRIBUTE_BUDGET, ATTRIBUTES, CATEGORIES, ELEMENTS, RARITIES, ROLES } from '../js/data/elements.js';
+import { isAttack, MAX_HEALTH } from '../js/systems/battle-rules.js';
 import { buildCreatureDoc } from '../tools/creature-doc.mjs';
 
 const unique = (values) => new Set(values).size === values.length;
@@ -41,8 +42,11 @@ for (const creature of CREATURES) {
     assert.deepEqual(Object.keys(creature.attributes), ATTRIBUTES.map(({ id }) => id));
     for (const { id, max } of ATTRIBUTES) assert.ok(Number.isInteger(creature.attributes[id]) && creature.attributes[id] > 0 && creature.attributes[id] <= max, id);
 
-    assert.deepEqual(creature.abilities.map((id) => getAbility(id)?.slot), ['basic', 'active', 'active', 'passive']);
+    assert.deepEqual(creature.abilities.map((id) => getAbility(id)?.slot), ['basic', 'active', 'passive']);
     for (const id of creature.abilities) assert.ok(getAbility(id).energy <= creature.attributes.energy, `${id} costs more than it can hold`);
+
+    assert.equal(creature.attributes.health, MAX_HEALTH);
+    assert.ok(isAttack(getAbility(creature.abilities[0])), 'the first move is always an attack');
 
     assert.ok(creature.personality.temperament && creature.personality.traits.length >= 2 && creature.personality.lines.length >= 1);
     assert.ok(creature.artwork.alt.length > 20);
@@ -58,7 +62,7 @@ for (const creature of CREATURES) {
 
 test('rarity does not decide strength', () => {
   for (const creature of CREATURES) {
-    const total = ATTRIBUTES.filter(({ id }) => id !== 'energy').reduce((sum, { id }) => sum + creature.attributes[id], 0);
+    const total = ATTRIBUTES.filter(({ id }) => id !== 'energy' && id !== 'health').reduce((sum, { id }) => sum + creature.attributes[id], 0);
     assert.equal(total, creature.evolution?.to ? ATTRIBUTE_BUDGET.canEvolve : ATTRIBUTE_BUDGET.fullyGrown, creature.name);
   }
 });
@@ -83,7 +87,8 @@ test('abilities are well formed and all in use', () => {
     assert.ok(ELEMENTS[ability.element] && ability.description, ability.id);
     assert.ok(CREATURES.some((creature) => creature.abilities.includes(ability.id)), `${ability.id} is unused`);
     if (ability.slot !== 'passive') assert.ok(TARGETS[ability.target] && ability.effects.length && ability.animation && ability.vfx, ability.id);
-    if (ability.slot === 'active') assert.ok(ability.energy > 0 && ability.cooldown > 0, ability.id);
+    if (ability.slot === 'active') assert.ok(ability.energy > 0, ability.id);
+    for (const { type, power } of ability.effects) if (['damage', 'heal', 'shield'].includes(type)) assert.ok(Number.isInteger(power) && power >= 1 && power <= MAX_HEALTH / 2, ability.id);
     for (const effect of ability.effects) if (effect.type === 'status') assert.ok(STATUSES[effect.status], ability.id);
   }
 });

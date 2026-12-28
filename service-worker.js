@@ -6,7 +6,7 @@
  * A test fails if they are out of date.
  */
 /* precache:start */
-const REVISION = 'c5a1429f311e';
+const REVISION = '7d22b8578a9a';
 const FILES = [
   'assets/backgrounds/battle.svg',
   'assets/backgrounds/city.svg',
@@ -96,6 +96,7 @@ const FILES = [
   'js/screens/title.js',
   'js/state.js',
   'js/storage.js',
+  'js/systems/battle-rules.js',
   'js/systems/cloud-sync.js',
   'js/systems/collection.js',
   'js/systems/preferences.js',

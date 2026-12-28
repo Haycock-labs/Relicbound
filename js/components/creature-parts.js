@@ -1,6 +1,7 @@
 /** Small pieces shared by every place a creature is shown. */
 import { ABILITY_SLOTS, getAbility, TARGETS } from '../data/abilities.js';
 import { ATTRIBUTES, ELEMENTS, MAX_RARITY_RANK, RARITIES, ROLES } from '../data/elements.js';
+import { GAP_PER_DAMAGE, MAX_HEALTH, MIN_DAMAGE } from '../systems/battle-rules.js';
 import { clampPercent } from '../utils/formatting.js';
 import { assetUrl, html } from '../utils/dom.js';
 import { icon } from './icons.js';
@@ -31,13 +32,27 @@ export const attributeList = (attributes) => html`
       <span class="attribute__track" aria-hidden="true"><span style="--value:${clampPercent(attributes[id], max)}%"></span></span>
     </div>`)}</dl>`;
 
+const EFFECT_WORDS = {
+  damage: { iconName: 'attack', label: 'Power' }, heal: { iconName: 'health', label: 'Heals' }, shield: { iconName: 'defence', label: 'Shields' },
+};
+/** What a move does in numbers: the health it takes, gives back or protects. */
+export const moveEffects = (ability) => ability.effects.filter(({ type }) => EFFECT_WORDS[type])
+  .map(({ type, power }) => ({ ...EFFECT_WORDS[type], power }));
+
+export const moveFacts = (ability) => html`${moveEffects(ability).map(({ label, power }) => html`<span class="ability__power">${label} ${power}</span>`)}
+  <span>${TARGETS[ability.target]}</span>${ability.energy ? html`<span>${ability.energy} energy</span>` : ''}`;
+
+/** The damage rule in words. The numbers come from the rule itself. */
+export const damageRule = () => html`<p class="hint">Every Relic has ${MAX_HEALTH} health. An attack takes its power from the target's health,
+  with 1 more for every ${GAP_PER_DAMAGE} points the attacker's attack is above the target's defence, and 1 less for every ${GAP_PER_DAMAGE} below. A hit always takes at least ${MIN_DAMAGE}. Battles are not playable yet.</p>`;
+
 export const abilityList = (abilityIds) => html`
   <ul class="abilities">${abilityIds.map(getAbility).map((ability) => html`
     <li class="ability" data-element="${ability.element}">
       <span class="ability__icon">${icon(ability.element)}</span>
       <div><h4>${ability.name}</h4><p>${ability.description}</p></div>
       <p class="ability__facts"><span>${ABILITY_SLOTS[ability.slot]}</span>${ability.slot === 'passive' ? html`<span>Always on</span>`
-        : html`<span>${TARGETS[ability.target]}</span>${ability.energy ? html`<span>${ability.energy} energy</span>` : ''}`}</p>
+        : moveFacts(ability)}</p>
     </li>`)}</ul>`;
 
 export const personalityBlock = ({ temperament, traits }) => html`

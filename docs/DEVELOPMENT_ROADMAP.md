@@ -7,7 +7,7 @@ Phases come from section 17 of the Master Specification.
 | 1. Foundation | Built. Needs a check on real iPhone and Android devices |
 | 2. Creature collection | Partly built |
 | 3. 3D creature foundation | Not started |
-| 4. Battle engine | Not started. Ability data is ready to be read |
+| 4. Battle engine | Not started. Attacks and the damage rule are decided and checked by simulation, but nothing can be played |
 | 5. Progression | Not started, apart from bond and Society rank |
 | 6. Exploration | Not started. The city map is a placeholder |
 | 7. Sanctuary | Not started. The screen is a placeholder |
@@ -24,7 +24,7 @@ Phases come from section 17 of the Master Specification.
 
 ## Documents to write when their phase starts
 
-- `BATTLE_SYSTEM.md`, with the element matrix, before Phase 4.
+- The rest of [BATTLE_SYSTEM.md](BATTLE_SYSTEM.md), including the element matrix, before Phase 4.
 - `DATABASE_SCHEMA.md` before Phase 8. A starting sketch is in [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md).
 
 ## Known gaps

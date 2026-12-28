@@ -35,19 +35,19 @@ export const ROLES = Object.freeze({
   defender: 'Defender', support: 'Support', striker: 'Striker', swift: 'Swift', disruptor: 'Disruptor', tactician: 'Tactician',
 });
 
-/** Base attributes at level 1. `max` is the top of the scale when drawn as a line. */
+/** Base attributes at level 1. `max` is the top of the scale when drawn as a line. Health is the same for every creature. */
 export const ATTRIBUTES = Object.freeze([
-  { id: 'health', name: 'Health', max: 100 },
-  { id: 'attack', name: 'Attack', max: 100 },
-  { id: 'defence', name: 'Defence', max: 100 },
-  { id: 'speed', name: 'Speed', max: 100 },
-  { id: 'accuracy', name: 'Accuracy', max: 100 },
-  { id: 'resistance', name: 'Resistance', max: 100 },
+  { id: 'health', name: 'Health', max: 10 },
+  { id: 'attack', name: 'Attack', max: 10 },
+  { id: 'defence', name: 'Defence', max: 10 },
+  { id: 'speed', name: 'Speed', max: 10 },
+  { id: 'accuracy', name: 'Accuracy', max: 10 },
+  { id: 'resistance', name: 'Resistance', max: 10 },
   { id: 'energy', name: 'Energy', max: 6 },
 ]);
 
 /**
- * Every creature at the same evolution stage shares one attribute total (energy aside),
- * so a Common is worth training as much as a Mythic. See docs/CREATURE_DATABASE.md.
+ * Every creature at the same evolution stage shares one attribute total (health and energy aside),
+ * so a Common is worth training as much as a Mythic. `npm run balance` checks what the numbers do in battle.
  */
-export const ATTRIBUTE_BUDGET = Object.freeze({ canEvolve: 300, fullyGrown: 360 });
+export const ATTRIBUTE_BUDGET = Object.freeze({ canEvolve: 25, fullyGrown: 30 });

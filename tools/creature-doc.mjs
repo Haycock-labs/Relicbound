@@ -1,12 +1,19 @@
 /** Writes docs/CREATURE_DATABASE.md from the game data. Run with `npm run creature-doc`. */
 import { writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
-import { getAbility } from '../js/data/abilities.js';
+import { getAbility, TARGETS } from '../js/data/abilities.js';
 import { CREATURES, getCreature } from '../js/data/creatures.js';
 import { getDistrict } from '../js/data/districts.js';
 import { ATTRIBUTE_BUDGET, ATTRIBUTES, CATEGORIES, ELEMENTS, RARITIES, ROLES } from '../js/data/elements.js';
 
 const table = (head, rows) => [head, head.map(() => '---'), ...rows].map((row) => `| ${row.join(' | ')} |`).join('\n');
+
+const EFFECT_WORDS = { damage: 'power', heal: 'heals', shield: 'shields' };
+const describe = ({ name, effects, energy, target }) => {
+  const facts = effects.filter(({ type }) => EFFECT_WORDS[type]).map(({ type, power }) => `${EFFECT_WORDS[type]} ${power}`);
+  if (energy) facts.push(TARGETS[target].toLowerCase(), `${energy} energy`);
+  return facts.length ? `${name} (${facts.join(', ')})` : name;
+};
 
 export const buildCreatureDoc = () => `# Creature database
 
@@ -24,13 +31,13 @@ ${table(['No.', 'Name', 'Element', 'Rarity', 'Category', 'Role', 'Found in', 'Ev
 
 ## Attributes at level 1
 
-Leaving energy aside, a creature that can still evolve has ${ATTRIBUTE_BUDGET.canEvolve} points in total, and every other creature has ${ATTRIBUTE_BUDGET.fullyGrown}. Rarity makes no difference. The numbers have not been balanced in play.
+Every creature has 10 health. Leaving health and energy aside, a creature that can still evolve has ${ATTRIBUTE_BUDGET.canEvolve} points in total, and every other creature has ${ATTRIBUTE_BUDGET.fullyGrown}. Rarity makes no difference. [BATTLE_SYSTEM.md](BATTLE_SYSTEM.md) explains what the numbers do and how they were checked.
 
 ${table(['Name', ...ATTRIBUTES.map(({ name }) => name)], CREATURES.map((creature) => [creature.name, ...ATTRIBUTES.map(({ id }) => creature.attributes[id])]))}
 
-## Abilities
+## Attacks and abilities
 
-${table(['Name', 'Basic', 'Active', 'Active', 'Passive'], CREATURES.map((creature) => [creature.name, ...creature.abilities.map((id) => getAbility(id).name)]))}
+${table(['Name', 'Attack', 'Special', 'Passive'], CREATURES.map((creature) => [creature.name, ...creature.abilities.map((id) => describe(getAbility(id)))]))}
 `;
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {

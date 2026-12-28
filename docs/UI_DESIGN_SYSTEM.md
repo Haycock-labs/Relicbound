@@ -24,7 +24,7 @@ Two sizes, both in `js/components/creature-card.js`.
 
 **Small card**, `creatureCard`, for lists. Rarity shows as a count of lit stops and a word, as well as the frame. Epic and above gain an inner rule. Legendary and Mythic gain an outer glow.
 
-**Full card**, `framedCard`, at the top of a discovered Codex entry. It uses the painted frame in `assets/cards/frames/relic-frame.webp` (832 x 1248). The game writes the text and numbers, so never bake them into an image. Text on parchment uses `--parchment-ink`.
+**Full card**, `framedCard`, at the top of a discovered Codex entry. It uses the painted frame in `assets/cards/frames/relic-frame.webp` (832 x 1248). The game writes the text and numbers, so never bake them into an image. Health and speed sit in the upper sockets, attack and defence in the lower ones, and the parchment lists the two moves with their power. Text on parchment uses `--parchment-ink`.
 
 | File in `assets/creatures/<id>/` | What it is |
 | --- | --- |

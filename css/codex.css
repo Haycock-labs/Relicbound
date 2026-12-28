@@ -76,11 +76,15 @@
 .relic-card__stat .icon { width: 4cqw; height: 4cqw; stroke-width: 2.2; }
 .relic-card__stat b { font-size: 4.7cqw; line-height: 1; font-variant-numeric: tabular-nums; }
 .relic-card__stat[data-stat="health"] { left: 7.4%; top: 66.6%; }
-.relic-card__stat[data-stat="attack"] { left: 81.7%; top: 66.2%; }
-.relic-card__stat[data-stat="defence"] { left: 6.9%; top: 88.6%; }
-.relic-card__stat[data-stat="speed"] { left: 82.2%; top: 88.2%; }
+.relic-card__stat[data-stat="speed"] { left: 81.7%; top: 66.2%; }
+.relic-card__stat[data-stat="attack"] { left: 6.9%; top: 88.6%; }
+.relic-card__stat[data-stat="defence"] { left: 82.2%; top: 88.2%; }
 .relic-card__text { left: 16%; top: 76%; width: 68%; height: 13.5%; flex-direction: column; gap: 1.2cqw; font-size: 4.3cqw; }
-.relic-card__text em { font: 600 6.4cqw/1 var(--font-display); }
+.relic-card__text em { font: 600 5.8cqw/1 var(--font-display); }
+.relic-card__move { display: flex; align-items: center; justify-content: space-between; gap: 2cqw; width: 92%; font-size: 4.7cqw; font-weight: 600; white-space: nowrap; }
+.relic-card__move > span { margin-right: auto; }
+.relic-card__move b { display: flex; align-items: center; gap: .8cqw; font-size: 5.2cqw; font-variant-numeric: tabular-nums; }
+.relic-card__move .icon { width: 4.2cqw; height: 4.2cqw; stroke-width: 2.2; }
 .relic-card__level { left: 33%; top: 91.2%; width: 34%; height: 3.6%; font-size: 4cqw; font-weight: 600; }
 
 /* Detail */

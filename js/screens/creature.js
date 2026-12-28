@@ -1,6 +1,6 @@
 /** Codex entry for one creature, for both discovered and undiscovered entries. */
 import { framedCard } from '../components/creature-card.js';
-import { abilityList, attributeList, creatureArt, elementTag, personalityBlock, progressLine, rarityLine, roleList } from '../components/creature-parts.js';
+import { abilityList, attributeList, creatureArt, damageRule, elementTag, personalityBlock, progressLine, rarityLine, roleList } from '../components/creature-parts.js';
 import { icon } from '../components/icons.js';
 import { CREATURES, getCreature, getEvolutionLine } from '../data/creatures.js';
 import { getDistrict } from '../data/districts.js';
@@ -34,7 +34,7 @@ const knownDetails = (creature, save, isKnown) => {
     ${owned.map((entry) => html`<div class="bond-panel"><p>${icon('bond')}Bonded with you since ${formatDate(entry.obtainedAt)}, level ${entry.level}</p>
       ${progressLine('Bond', bondRank(entry.bond), entry.bond, MAX_BOND)}</div>`)}
     <h2>Attributes</h2>${attributeList(creature.attributes)}
-    <h2>Abilities</h2>${abilityList(creature.abilities)}
+    <h2>Attacks and abilities</h2>${abilityList(creature.abilities)}${damageRule()}
     <h2>Personality</h2>${personalityBlock(creature.personality)}
     <h2>Found in</h2><p>${getDistrict(creature.habitat).name}</p>
     ${evolutionSection(creature, isKnown)}`;

@@ -87,6 +87,7 @@ html[data-ambience="off"] .art--float { animation: none; }
 .ability div p { color: var(--text-soft); font-size: var(--text-sm); }
 .ability__facts { display: grid; align-content: start; justify-items: end; font-size: var(--text-xs); color: var(--text-faint); white-space: nowrap; }
 .ability__facts span:first-child { color: var(--text-soft); }
+.ability__facts .ability__power { font-size: var(--text-sm); font-weight: 600; color: var(--text); }
 
 .notice { display: flex; gap: var(--s3); padding: var(--s3) var(--s4); border-left: 3px solid var(--lamp); background: rgb(255 207 122 / .07); color: var(--text-soft); font-size: var(--text-sm); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
 .notice .icon { color: var(--lamp); width: 20px; height: 20px; }

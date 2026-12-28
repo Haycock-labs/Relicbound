@@ -20,7 +20,7 @@ const panel = (creature) => html`
     <p class="lead">${creature.description}</p>
     ${personalityBlock(creature.personality)}
     <h3>Attributes</h3>${attributeList(creature.attributes)}
-    <h3>Abilities</h3>${abilityList(creature.abilities)}
+    <h3>Attacks and abilities</h3>${abilityList(creature.abilities)}
   </div>`;
 
 async function confirmChoice(creature) {

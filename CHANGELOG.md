@@ -4,6 +4,8 @@
 
 - Collection: filter by rarity and role, and sort by number, name, level or rarity.
 - Favourites, marked with a star and kept in the save. The save format is now version 2, and version 1 saves are upgraded when opened.
+- Attack and defence now sit at the bottom of the full card, which also lists the creature's moves with their power.
+- Every creature has 10 health, and one or two attacks with a power measured against it. Each has one special move instead of two, and attributes now run from 1 to 10. The rules and checks are in `docs/BATTLE_SYSTEM.md`, and `npm run balance` runs them.
 - Compare any two discovered creatures side by side.
 
 ## 0.1.0 (unreleased)

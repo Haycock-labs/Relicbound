@@ -1,11 +1,12 @@
 /** Collectible cards: the small one used in lists, and the full framed card for one creature. */
+import { getAbility } from '../data/abilities.js';
 import { ATTRIBUTES, ELEMENTS, RARITIES } from '../data/elements.js';
-import { getDistrict } from '../data/districts.js';
 import { formatNumber } from '../utils/formatting.js';
 import { assetUrl, html } from '../utils/dom.js';
-import { creatureArt, elementTag, rarityLine, roleList } from './creature-parts.js';
+import { creatureArt, elementTag, moveEffects, rarityLine } from './creature-parts.js';
 import { icon } from './icons.js';
 
+const attributesNamed = (...ids) => ids.map((id) => ATTRIBUTES.find((attribute) => attribute.id === id));
 const CARD_ATTRIBUTES = ATTRIBUTES.slice(0, 3);
 
 /** `level` is the player's own copy, or null when the creature is not bonded. */
@@ -23,8 +24,11 @@ export const creatureCard = ({ creature, discovered, level, favourite }) => html
         <span class="card__stats">${CARD_ATTRIBUTES.map(({ id, name }) => html`<span><b>${creature.attributes[id]}</b>${name}</span>`)}</span>` : ''}
     </span></a></li>`;
 
-/** The four sockets around the text on the frame. Their places are set in css/codex.css. */
-const FRAME_ATTRIBUTES = ATTRIBUTES.slice(0, 4);
+/** The four sockets around the text on the frame, with attack and defence at the bottom. Their places are set in css/codex.css. */
+const FRAME_ATTRIBUTES = attributesNamed('health', 'speed', 'attack', 'defence');
+
+const frameMove = (ability) => html`<span class="relic-card__move"><span>${ability.name}</span>
+  ${moveEffects(ability).map(({ iconName, power, label }) => html`<b>${icon(iconName)}<span class="sr-only">${label} </span>${power}</b>`)}</span>`;
 
 /**
  * The full card, for discovered creatures only. Painted creatures fill the frame's window with their
@@ -41,7 +45,7 @@ export const framedCard = ({ creature, level = null }) => {
     <span class="relic-card__element">${icon(creature.element)}<span class="sr-only">${ELEMENTS[creature.element].name}</span></span>
     <span class="relic-card__rarity">${RARITIES[creature.rarity].name}</span>
     ${FRAME_ATTRIBUTES.map(({ id, name }) => html`<span class="relic-card__stat" data-stat="${id}">${icon(id)}<b><span class="sr-only">${name} </span>${creature.attributes[id]}</b></span>`)}
-    <span class="relic-card__text"><em>${creature.epithet}</em><span>${roleList(creature.roles)}</span><span>${getDistrict(creature.habitat).name}</span></span>
+    <span class="relic-card__text"><em>${creature.epithet}</em>${creature.abilities.map(getAbility).filter(({ slot }) => slot !== 'passive').map(frameMove)}</span>
     <span class="relic-card__level">${level ? `Level ${level}` : 'Not bonded'}</span>
   </div>`;
 };

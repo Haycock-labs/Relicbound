@@ -1,5 +1,5 @@
 /** Compare: two creatures side by side. Only creatures the player can see may be chosen. */
-import { creatureArt, elementTag, rarityLine, roleList } from '../components/creature-parts.js';
+import { creatureArt, elementTag, moveFacts, rarityLine, roleList } from '../components/creature-parts.js';
 import { screenHeader } from '../components/screen-header.js';
 import { ABILITY_SLOTS, getAbility } from '../data/abilities.js';
 import { CREATURES, getCreature } from '../data/creatures.js';
@@ -42,7 +42,7 @@ const attributeCell = (creature, { values, max, higher }, side) => html`<td data
 const abilityCell = (id) => {
   const ability = getAbility(id);
   return html`<li data-element="${ability.element}"><h4>${ability.name}</h4>
-    <p>${ability.description}</p>${ability.energy ? html`<small>${ability.energy} energy</small>` : ''}</li>`;
+    <p>${ability.description}</p>${ability.slot === 'passive' ? '' : html`<p class="compare__facts">${moveFacts(ability)}</p>`}</li>`;
 };
 
 const details = (first, second) => html`
@@ -50,7 +50,7 @@ const details = (first, second) => html`
     <table class="compare__table"><thead class="sr-only"><tr><th scope="col">${first.name}</th><th scope="col">Attribute</th><th scope="col">${second.name}</th></tr></thead>
       <tbody>${compareAttributes(first, second).map((row) => html`<tr>${attributeCell(first, row, 0)}<th scope="row">${row.name}</th>${attributeCell(second, row, 1)}</tr>`)}</tbody></table>
     <p class="hint">Starting values, before any levels. An arrow marks the higher one.</p></section>
-  <section class="compare__section"><h2>Abilities</h2>
+  <section class="compare__section"><h2>Attacks and abilities</h2>
     ${first.abilities.map((id, index) => html`<h3>${ABILITY_SLOTS[getAbility(id).slot]}</h3>
       <ul class="compare__pair">${abilityCell(id)}${abilityCell(second.abilities[index])}</ul>`)}</section>`;
 

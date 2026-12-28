@@ -47,6 +47,6 @@ A starting sketch for saves: one row per player with `user_id`, `revision`, `ver
 
 | System | Where it joins |
 | --- | --- |
-| Battle engine | New `js/systems/battle/` reading `ABILITIES`. Keep it free of page code and randomness it does not seed, so a server can replay it |
+| Battle engine | New `js/systems/battle/` reading `ABILITIES` and using `js/systems/battle-rules.js`. Keep it free of page code and randomness it does not seed, so a server can replay it |
 | 3D models | `artwork.model` on each creature, currently null |
 | Multiplayer, payments, guilds | Server-side first. The client has no code for them |
