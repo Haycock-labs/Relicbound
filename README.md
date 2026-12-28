@@ -57,7 +57,7 @@ GitHub Pages gives every project in an account the same web address, so they sha
 | `js/screens`, `js/components` | The interface |
 | `css` | Design tokens, then base, layout, components and screens |
 | `assets` | Files the game loads |
-| `art-source` | Vector sources for the placeholder creature art |
+| `art-source` | Originals the game does not load: painted cards in `cards`, vector sources for the placeholder art in `creatures` |
 | `tests`, `tools` | Automated tests, local server and maintenance scripts |
 
 Fonts are Grenze Gotisch and Instrument Sans, both under the SIL Open Font License. The licences are in `assets/fonts`.

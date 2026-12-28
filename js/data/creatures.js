@@ -1,6 +1,7 @@
 /**
  * The creature catalogue. Add a creature by adding a record to one of the files
  * in ./creatures/ and dropping its artwork in assets/creatures/<id>/<id>-card.webp.
+ * A record with `painted: true` has finished artwork, and also needs <id>-scene.webp for the card window.
  * tests/data.test.mjs checks every record.
  */
 import { STARTER_CREATURES } from './creatures/starters.js';
@@ -9,15 +10,16 @@ import { STRANGE_CREATURES } from './creatures/strange.js';
 import { TERRIFYING_CREATURES } from './creatures/terrifying.js';
 
 /** Turns an authored record into the complete, frozen shape the game uses. */
-function defineCreature({ alt, starter = false, ...record }) {
+function defineCreature({ alt, starter = false, painted = false, ...record }) {
   return Object.freeze({
     ...record,
     starter,
     artwork: Object.freeze({
       card: `assets/creatures/${record.id}/${record.id}-card.webp`,
+      scene: painted ? `assets/creatures/${record.id}/${record.id}-scene.webp` : null,
       model: null, // a GLB path once Phase 3 adds 3D models
       alt,
-      status: 'placeholder',
+      status: painted ? 'final' : 'placeholder',
     }),
   });
 }
