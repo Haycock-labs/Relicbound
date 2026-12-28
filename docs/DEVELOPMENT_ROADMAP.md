@@ -7,7 +7,7 @@ Phases come from section 17 of the Master Specification.
 | 1. Foundation | Built. Needs a check on real iPhone and Android devices |
 | 2. Creature collection | Partly built |
 | 3. 3D creature foundation | Not started |
-| 4. Battle engine | Playable against six computer opponents, with 2D art. See what is left below |
+| 4. Battle engine | Playable as a card game against six computer opponents, with 2D art. Luke chose cards over the 5 × 5 grid. See what is left below |
 | 5. Progression | Not started, apart from bond and Society rank |
 | 6. Exploration | Not started. The city map is a placeholder |
 | 7. Sanctuary | Not started. The screen is a placeholder |
@@ -28,7 +28,8 @@ Phases come from section 17 of the Master Specification.
 - Passives. Every one is shown in the Codex as having no effect yet.
 - What accuracy and resistance do.
 - 3D creatures and their animations, once Phase 3 exists. Luke chose to build battles first, with the painted art.
-- Rewards for winning, which belong with Phase 5. Today a battle adds the creatures you face to the Codex and opens the next opponent.
+- Rewards for winning, which belong with Phase 5. Today a battle adds the creatures you see to the Codex and opens the next opponent.
+- Choosing charms for a deck. Today every deck has one of each.
 - Keeping a battle when the game is closed. Today it is lost, and nothing else is.
 
 ## Documents to write when their phase starts

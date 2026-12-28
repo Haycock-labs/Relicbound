@@ -17,6 +17,12 @@ export const MIGRATIONS = Object.freeze({
     battles: { team: [], fought: 0, won: 0, beaten: {} },
     settings: isPlainObject(save.settings) ? { ...save.settings, battleSpeed: 'normal' } : save.settings,
   }),
+  /** Version 4 swaps the grid battles' team of five for a deck. Opponents already beaten stay beaten. */
+  3: (save) => {
+    if (!isPlainObject(save.battles)) return save;
+    const { team, ...battles } = save.battles;
+    return { ...save, battles: { ...battles, deck: [] } };
+  },
 });
 
 export function migrate(input, targetVersion, steps = MIGRATIONS) {

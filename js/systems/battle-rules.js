@@ -13,8 +13,6 @@ export const MIN_DAMAGE = 1;
 export const MAX_DAMAGE = 6;
 /** Taken off each attack made by a dazzled creature. */
 export const DAZZLED_PENALTY = 1;
-/** Energy gained at the start of each turn. Creatures begin a battle with none. */
-export const ENERGY_PER_TURN = 1;
 
 export const attackPower = (ability) => ability.effects.find(({ type }) => type === 'damage')?.power ?? 0;
 export const isAttack = (ability) => attackPower(ability) > 0;

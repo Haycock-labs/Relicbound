@@ -1,54 +1,92 @@
 # Battle system
 
-Battles against computer opponents can be played. Element advantages and passives are still to come.
+Battles are a card game for one player against computer opponents. Element advantages and passives are still to come.
 
-Luke asked on 28 December 2026 for 10 health on every creature, and one or two attacks each with a power sized against it. That replaces two parts of the Master Specification: health as a different number for each creature (3.7), and two active abilities each (3.8).
+Luke made two decisions on 28 December 2026 that replace parts of the Master Specification:
 
-## Rules
+- 10 health on every creature, and one or two attacks each with a power sized against it. That replaces 3.7 and 3.8.
+- A full card game instead of the 5 × 5 grid. That replaces 6.2 to 6.4. The rules, names and cards are Relicbound's own.
 
-- Every creature has 10 health.
-- Attack and defence run from 1 to 10 and are shown at the bottom of the card.
+## How a battle is won
+
+Each side is a Keeper with 20 health. Take the other Keeper to nothing to win.
+
+## The deck
+
+- 24 cards: eight different creatures with two copies of each, and one of each of the eight charms.
+- The player chooses the eight creatures. Every Common can be borrowed from the Society at the start, and so can any creature the player has met, so somebody with one bonded creature still has a full deck.
+- Creatures that come to the table on either side are added to the Codex, win or lose.
+
+## A turn
+
+1. Tired creatures wake. Burning takes 1 health from each burning creature.
+2. Energy refills. It is 3 on a Keeper's first turn and grows by 1 each turn, up to 8. Unspent energy is lost.
+3. Draw a card, except on the very first turn of the battle. With 8 cards in hand the new card is thrown away. With no cards left to draw, the Keeper loses 2 health instead.
+4. In any order, play cards, use special moves, and attack once.
+5. End the turn. Conditions on that side's creatures count down.
+
+Each side starts with 5 cards. Whoever goes second starts with 7, because going first is an advantage.
+
+## Creatures
+
+- A creature costs 2 to 5 energy, worked out by `creatureCost` from its attack, defence, attack power, speed and special move. Rarity is not part of it.
+- Each side can have five on the table.
+- A new creature waits until its Keeper's next turn before it attacks or uses its special move. **Swift** creatures, with 8 speed or more, do not wait. Any creature that is not tired can block.
+- Damage stays until it is healed. A creature with no health left is out of the battle.
+
+## Attacking and blocking
+
+- Choose any number of creatures to attack together. They become tired, so they cannot block until they wake.
+- The other side then chooses blockers. Each blocks one attacker, and each attacker has one blocker at most.
+- A blocked attacker and its blocker hit each other at the same moment.
+- An attacker nobody blocks hits the Keeper.
+
+## Damage
+
 - **Damage is the attack's power, plus 1 for every full 3 points the attacker's attack is above the target's defence, or minus 1 for every full 3 points below.** A hit takes at least 1 and at most 6, so nothing falls to a single hit from full health.
-- There is no luck in it. The same attack on the same target always does the same damage.
-- Energy starts at 0 and rises by 1 each turn, up to the creature's energy attribute. The first attack is free. The special move costs 2 or 3.
-- Dazzled takes 1 off each attack. Burning takes 1 health a turn. Silenced stops the special move. Slowed acts last. Rooted cannot move.
-- Speed decides who acts first.
+- A Keeper is hit as if it had 6 defence.
+- Charms do exactly what they say, whatever the target's defence.
+- The only chance in a battle is the shuffle. The same attack on the same target always does the same damage.
 
-Example: Cindrel has 6 attack and Mosskip has 5 defence. The gap is under 3, so Ember Dash (power 4) takes 4 of Mosskip's 10 health.
+Example: Cindrel has 6 attack and Mosskip has 5 defence. The gap is under 3, so an attack with power 4 takes 4 of Mosskip's 10 health.
 
-## The battlefield and turns
+## Special moves and conditions
 
-The grid is 5 × 5. Each side starts with up to three creatures in the middle of its own row, and up to two in reserve. Some opponents fight where tiles are blocked.
+A special move costs the energy shown on it and tires the creature.
 
-1. Each round, every creature on the field acts once, fastest first. Slowed creatures go last. When speeds are equal, the player's side goes first in odd rounds and the opponent's in even ones.
-2. A turn starts with burning, then one energy.
-3. The creature may move once, up to two tiles, or three if its speed is 7 or more or its attack only reaches the next tile. It cannot move diagonally or through anything. A move can be undone until something else is done.
-4. It then does one thing, which ends the turn: attack, special move, guard, swap or nothing.
-
-- **Reach** counts tiles along rows and columns, not diagonals. Blocked tiles stop movement, not attacks.
-- **An area** covers the chosen tile and the four beside it, and only hits foes.
-- **Guard** takes 2 off each hit until the creature's next turn. A hit still does at least 1.
+- **An area** covers the chosen creature and those on either side of it.
 - **Shields** last until they are used up. They do not add together: the larger one stays.
-- **Swap** puts a reserve on the same tile. The creature that leaves keeps its health and can come back.
-- **A run-up**, such as Ember Dash, moves the attacker towards its target first. A rooted creature attacks without it.
-- **A push** goes straight away from the attacker and stops at an edge, a blocked tile or another creature.
-- When a creature falls, the next reserve steps in and acts from the next round.
-- A side loses when all its creatures have fallen. After round 30, the side with more health left wins.
+- **A push** tires its target, so it cannot block that turn.
+- **Dazzled** takes 1 off each attack. **Burning** takes 1 health a turn. **Rooted** cannot attack. **Slowed** cannot block. **Silenced** cannot use its special move.
 
-The rules are in `js/systems/battle/engine.js`. It uses no chance and no page code, so a server can replay a battle from its list of actions.
+## Charms
+
+| Charm | Cost | What it does |
+| --- | --- | --- |
+| Spent Match | 1 | Takes 3 from one foe. |
+| Hot Tea | 1 | Gives 4 health back to one of yours. |
+| Borrowed Umbrella | 1 | Shields one of yours for 4. |
+| Last Orders | 2 | Wakes one of yours, so it can act again. |
+| Lost Property | 2 | Draw 2 cards. |
+| Power Cut | 2 | Takes 3 from the other Keeper. |
+| Loose Slates | 3 | Takes 2 from every foe. |
+| Third Rail | 4 | Takes 6 from one foe. |
+
+They are in `js/data/charms.js`.
+
+The rules are in `js/systems/battle/engine.js`. It uses a seed for the shuffle and no page code, so a server can replay a battle from its seed and list of actions.
 
 ## Opponents
 
-`js/systems/battle/opponent.js` tries every tile and move on a copy of the battle, scores the results and takes the best. It is ordinary programming, not AI.
+`js/systems/battle/opponent.js` tries what is allowed on a copy of the battle, scores the result and takes the best. It is ordinary programming, not AI, and it never looks at the player's hand or at either deck.
 
 | Level | What it does |
 | --- | --- |
-| Novice | Uses only its free attack, and does not mind where it stands |
-| Steady | Uses special moves, tries to finish hurt creatures and is a little careful |
-| Keen | Also plays its best six ideas two turns ahead, and swaps out hurt creatures |
-| Sharp | The same, six turns ahead |
+| Novice | Plays cards, attacks with everything and only blocks to avoid losing. No special moves |
+| Steady | Uses special moves, attacks when it gains and blocks when the trade is good |
+| Sharp | The same, and keeps some creatures back to block |
 
-The tests check that each level beats the one before it in at least 13 of 20 matched battles. The six opponents are in `js/data/opponents.js`.
+The six opponents and their decks are in `js/data/opponents.js`.
 
 ## Moves
 
@@ -62,19 +100,17 @@ Each creature has three:
 
 ## How the numbers were checked
 
-`npm run balance` plays every pair of creatures against each other, and 20,000 battles between random teams of five with three on the field. Both sides follow the same simple plan. `tests/balance.test.mjs` checks these targets with fewer battles:
+`npm run balance` plays computer battles between random decks with the real rules. `tests/balance.test.mjs` checks these targets with fewer battles:
 
 | Target | Result |
 | --- | --- |
-| Nothing falls in fewer than 3 rounds, one against one | Yes. Most take 3 to 5, and the longest took 15 |
-| Team battles usually last 6 to 14 rounds | 7 to 12, with 9 in the middle |
-| Teams with any given creature win about 40% to 60% of the time. The test, with fewer battles, allows 37% to 63% | 39% (Potkin) to 59% (Kilnmarten) |
-| Every evolved form does better than the form before it | Yes, for all four families |
+| Battles usually last 8 to 22 turns, counting both sides | Usually 10 to 18, with 13 in the middle. The shortest was 7 and the longest 31 |
+| Going first is not decisive, 42% to 62% | Whoever goes first wins 53% |
+| Decks with any given creature win 33% to 67% of the time | 41% (Topiarch) to 64% (Wickmoth) |
+| Each level of opponent beats the one before it | Steady beats Novice 73%, Sharp beats Steady 62% |
 | Every battle ends | Yes |
 
-One against one is far less even, because creatures that hit an area or help a team are at their best in a team. The specification's battles are always between teams.
-
-That simulation leaves out the grid, movement, range and swapping. In 800 computer battles on the real grid, with random teams of five, most took 6 to 10 rounds and the longest 13. Creatures that attack from a distance gain there, and creatures that must get close lose a little: teams with any given creature won between about 34% and 64% of the time. Hackmare, Potkin and Topiarch are the weakest, so look at them first when the numbers are next changed.
+Look at Wickmoth first when the numbers are next changed, then Topiarch and Gantrix.
 
 ## Still to decide
 
@@ -82,6 +118,7 @@ That simulation leaves out the grid, movement, range and swapping. In 800 comput
 - What accuracy and resistance do. They are recorded, but the damage rule does not use them.
 - Numbers for the passives.
 - How levels change attack and defence without breaking the 10 health scale.
+- Whether players choose their charms, and how new ones are earned.
 
 ## Set aside
 

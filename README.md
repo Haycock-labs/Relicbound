@@ -1,6 +1,6 @@
 # Relicbound
 
-Relicbound is a creature-collection and tactical strategy game set in Bellwether City, where creatures called Relics are slipping through the Veil. It runs in the browser on phones, tablets and desktop, and installs as an app.
+Relicbound is a creature-collection and card battle game set in Bellwether City, where creatures called Relics are slipping through the Veil. It runs in the browser on phones, tablets and desktop, and installs as an app.
 
 **Status: 0.1.0, first milestone.** You can choose a starter, browse the collection, read Codex entries, share a daily evening with your companion, fight six computer opponents, and back up your save. Exploration, the sanctuary, accounts and cloud saves are not built yet, and the game says so on those screens.
 
