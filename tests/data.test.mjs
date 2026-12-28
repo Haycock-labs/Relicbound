@@ -25,6 +25,11 @@ test('the roster covers every element, rarity and visual category', () => {
   for (const id of Object.keys(CATEGORIES)) assert.ok(CREATURES.filter((creature) => creature.category === id).length >= 5, id);
 });
 
+test('the first roster is 30 creatures, ten in each visual category', () => {
+  assert.equal(CREATURES.length, 30);
+  for (const id of Object.keys(CATEGORIES)) assert.equal(CREATURES.filter((creature) => creature.category === id).length, 10, id);
+});
+
 for (const creature of CREATURES) {
   test(`${creature.name} is complete and valid`, async () => {
     assert.match(creature.id, /^[a-z][a-z-]*$/);

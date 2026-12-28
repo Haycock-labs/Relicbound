@@ -10,6 +10,7 @@
 
 First playable milestone.
 
+- 12 more creatures with placeholder artwork and 47 more abilities, which completes the first roster of 30: 10 cute, 10 strange and 10 terrifying. Potkin evolves into Topiarch. Art briefs are in `docs/CREATURE_ART_BRIEFS.md`.
 - App shell with loading screen, main menu, six-stop navigation and settings, for portrait and landscape.
 - 18 original creatures 15 of them still with placeholder artwork, 64 data-driven abilities and six districts.
 - Starter selection with Mosskip, Cindrel and Noxling.

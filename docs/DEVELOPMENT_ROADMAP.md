@@ -17,8 +17,7 @@ Phases come from section 17 of the Master Specification.
 
 ## Left to do in Phase 2
 
-- 12 more creatures: 5 cute, 2 strange and 5 terrifying, to reach 30.
-- Finished card artwork, with each creature in its habitat, for the other 15 creatures. Mosskip, Cindrel and Noxling are done.
+- Finished card artwork, with each creature in its habitat, for the other 27 creatures. Mosskip, Cindrel and Noxling are done. Briefs for creatures 19 to 30 are in [CREATURE_ART_BRIEFS.md](CREATURE_ART_BRIEFS.md).
 - The description on the card itself. Today it is in the Codex entry.
 - Distinct rarity versions of the painted card frame. Today every rarity shares one frame and is named on it.
 - Discovery details and research progress in Codex entries.
