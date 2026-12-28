@@ -4,7 +4,7 @@ What to draw for creatures 19 to 30. Each has placeholder art in the game today,
 
 ## For every creature
 
-- **File:** `assets/creatures/<id>/<id>-card.webp`, 720 x 720, transparent background, under 150 KB. Section 4 of the specification also wants the creature in its habitat, so each brief has a setting for a full scene.
+- **Files:** paint the creature in its setting. [UI_DESIGN_SYSTEM.md](UI_DESIGN_SYSTEM.md) says how a finished painting is added to the game.
 - **Outline first:** it should be recognisable as a solid black shape at 100 px wide. Undiscovered creatures appear in the game exactly like that.
 - **Light:** night-time, with cool blue light from the upper left and one warm or coloured glow that belongs to the creature.
 - **Leave out:** writing, logos, real brands, other people's characters, and human figures.

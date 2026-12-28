@@ -1,4 +1,5 @@
 /** Codex entry for one creature, for both discovered and undiscovered entries. */
+import { framedCard } from '../components/creature-card.js';
 import { abilityList, attributeList, creatureArt, elementTag, personalityBlock, progressLine, rarityLine, roleList } from '../components/creature-parts.js';
 import { icon } from '../components/icons.js';
 import { CREATURES, getCreature, getEvolutionLine } from '../data/creatures.js';
@@ -65,8 +66,8 @@ export const creatureScreen = {
     return html`<article class="detail" data-element="${creature.element}" data-rarity="${creature.rarity}">
       <header class="detail__bar"><a class="detail__back" href="#/collection">${icon('back')}Collection</a>
         <span class="detail__pager">${sibling(-1, 'Previous', 'back')}<span>${formatNumber(creature.number)}</span>${sibling(1, 'Next', 'next')}</span></header>
-      <div class="detail__stage"><span class="detail__glyph" aria-hidden="true">${icon(creature.element)}</span>
-        ${creatureArt(creature, { silhouette: !known, className: 'art--float' })}</div>
+      <div class="detail__stage ${known ? 'detail__stage--card' : ''}"><span class="detail__glyph" aria-hidden="true">${icon(creature.element)}</span>
+        ${known ? framedCard({ creature, level: getOwned(save, id)[0]?.level }) : creatureArt(creature, { silhouette: true, className: 'art--float' })}</div>
       <div class="detail__body">${known ? knownDetails(creature, save, isKnown) : unknownDetails(creature)}</div>
     </article>`;
   },

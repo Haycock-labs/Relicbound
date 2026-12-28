@@ -6,14 +6,16 @@
  * A test fails if they are out of date.
  */
 /* precache:start */
-const REVISION = '9f85eaf8a6aa';
+const REVISION = 'c5a1429f311e';
 const FILES = [
   'assets/backgrounds/battle.svg',
   'assets/backgrounds/city.svg',
   'assets/backgrounds/sanctuary.svg',
+  'assets/cards/frames/relic-frame.webp',
   'assets/creatures/brackenstride/brackenstride-card.webp',
   'assets/creatures/brollop/brollop-card.webp',
   'assets/creatures/cindrel/cindrel-card.webp',
+  'assets/creatures/cindrel/cindrel-scene.webp',
   'assets/creatures/clinkerjaw/clinkerjaw-card.webp',
   'assets/creatures/cobblet/cobblet-card.webp',
   'assets/creatures/drainmaw/drainmaw-card.webp',
@@ -27,8 +29,10 @@ const FILES = [
   'assets/creatures/meridrake/meridrake-card.webp',
   'assets/creatures/mildread/mildread-card.webp',
   'assets/creatures/mosskip/mosskip-card.webp',
+  'assets/creatures/mosskip/mosskip-scene.webp',
   'assets/creatures/noctavane/noctavane-card.webp',
   'assets/creatures/noxling/noxling-card.webp',
+  'assets/creatures/noxling/noxling-scene.webp',
   'assets/creatures/panewhorl/panewhorl-card.webp',
   'assets/creatures/potkin/potkin-card.webp',
   'assets/creatures/puddlemote/puddlemote-card.webp',
