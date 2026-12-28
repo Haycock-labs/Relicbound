@@ -1,0 +1,63 @@
+{
+  "app": "relicbound",
+  "version": 4,
+  "revision": 6,
+  "createdAt": "2026-12-28T23:20:00.000Z",
+  "updatedAt": "2026-12-28T23:20:00.000Z",
+  "profile": {
+    "id": "21aa6d7f-79ec-4d41-9cd4-075a0cdab96a",
+    "name": ""
+  },
+  "starter": {
+    "creatureId": "mosskip",
+    "chosenAt": "2026-12-28T23:20:00.000Z"
+  },
+  "collection": {
+    "discovered": {
+      "mosskip": "2026-12-28T23:20:00.000Z",
+      "cindrel": "2026-12-28T23:20:00.000Z",
+      "noxling": "2026-12-28T23:20:00.000Z",
+      "brackenstride": "2026-12-28T23:20:00.000Z",
+      "potkin": "2026-12-28T23:20:00.000Z",
+      "brollop": "2026-12-28T23:20:00.000Z"
+    },
+    "owned": [
+      {
+        "id": "02a24186-2f25-409b-b5f9-9485e6a49b09",
+        "creatureId": "mosskip",
+        "level": 1,
+        "bond": 0,
+        "origin": "starter",
+        "obtainedAt": "2026-12-28T23:20:00.000Z"
+      }
+    ],
+    "companionId": "02a24186-2f25-409b-b5f9-9485e6a49b09",
+    "favourites": [
+      "brackenstride"
+    ]
+  },
+  "progression": {
+    "xp": 0,
+    "eveningsShared": 0,
+    "lastEvening": null
+  },
+  "battles": {
+    "deck": [
+      "mosskip",
+      "brackenstride",
+      "cobblet"
+    ],
+    "fought": 1,
+    "won": 1,
+    "beaten": {
+      "wren-abara": "2026-12-28T23:20:00.000Z"
+    }
+  },
+  "settings": {
+    "motion": "system",
+    "textSize": "standard",
+    "ambience": "on",
+    "codexPreview": "off",
+    "battleSpeed": "normal"
+  }
+}

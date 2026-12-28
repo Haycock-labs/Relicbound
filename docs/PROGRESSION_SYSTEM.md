@@ -18,8 +18,12 @@ Each creature the player owns has a bond from 0 to 100. Sharing an evening adds 
 
 Bond has no effect on combat attributes.
 
-## Creature levels and evolution
+## Creature levels
 
-Creatures store a level from 1 to 50, but nothing raises it yet. Each evolution link holds a target and a level. Phase 5 will add experience, level growth and evolving.
+Creatures store a level from 1 to 50, but nothing raises it yet.
+
+Luke decided on 28 December 2026 that levels change looks only. They will unlock card frames and effects, and never attack, health or moves, so every battle stays fair. The plan is for cards to level up by being played in battles, never by paying. Bonding makes a card permanently yours instead of borrowed, and a stronger bond is planned to unlock stories and special card looks.
+
+Creatures do not evolve. Luke decided the same day that every creature is separate and unrelated.
 
 Local progress can be edited by anyone with browser tools. It must never be trusted for online rewards or ranking.

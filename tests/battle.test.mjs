@@ -12,7 +12,7 @@ import {
   act, canAttack, canBlock, costOf, createBattle, creatureCost, findOnTable, FIRST_ENERGY, forecast, hitFor, KEEPER_HEALTH, MAX_ENERGY, OPENING_HAND, OPPONENT, PLAYER,
   playBlocked, specialBlocked, TABLE_SIZE, targetsFor, VEIL_GIFT_LIMIT,
 } from '../js/systems/battle/engine.js';
-import { chooseBlocks, SKILLS } from '../js/systems/battle/opponent.js';
+import { chooseAction, chooseBlocks, SKILLS } from '../js/systems/battle/opponent.js';
 import { availableCreatures, buildDeck, canUse, currentDeck, DECK_CREATURES, isOnLoan, isOpen, recordBattle } from '../js/systems/battle/roster.js';
 import { NOW, saveWithStarter } from './helpers.mjs';
 
@@ -181,6 +181,15 @@ test('an opponent blocks when it would otherwise lose', () => {
   for (const skill of Object.keys(SKILLS)) assert.deepEqual(chooseBlocks(attacking, skill), { [attacker.cardId]: guard.cardId }, skill);
 });
 
+test('every opponent defends: beginners keep somebody at home, and all of them block when it is worth it', () => {
+  const [small, tough] = [onTable('cindrel', PLAYER), onTable('cobblet', PLAYER)];
+  assert.deepEqual(chooseAction(arrange({ mine: [small, tough] }), 'novice'), { type: 'attack', attackerIds: [small.cardId] });
+  assert.deepEqual(chooseAction(arrange({ mine: [tough] }), 'novice'), { type: 'end' });
+  const [attacker, guard] = [onTable('cindrel', PLAYER), onTable('cobblet', OPPONENT)];
+  const attacking = act(arrange({ mine: [attacker], theirs: [guard] }), { type: 'attack', attackerIds: [attacker.cardId] }).battle;
+  for (const skill of Object.keys(SKILLS)) assert.deepEqual(chooseBlocks(attacking, skill), { [attacker.cardId]: guard.cardId }, skill);
+});
+
 test('every opponent has a full deck, and leaves the rarest creatures as a surprise', () => {
   for (const { deck, district, skill, greeting, beaten } of OPPONENTS) {
     assert.ok(getDistrict(district) && SKILLS[skill] && greeting && beaten);
@@ -224,6 +233,16 @@ test('real saves from versions 2 and 3 keep everything', async () => {
   const { status, save } = inspectSave(third, NOW);
   assert.equal(status, 'ok');
   assert.deepEqual(save, { ...third, version: SAVE_VERSION, battles: { deck: [], fought: 1, won: 1, beaten: third.battles.beaten } });
+});
+
+test('a real version 4 save swaps each evolved form for the creature that took its place', async () => {
+  const fourth = JSON.parse(await readFile(new URL('./fixtures/save-v4.json', import.meta.url), 'utf8'));
+  assert.equal(fourth.version, 4);
+  const { status, save } = inspectSave(fourth, NOW);
+  assert.equal(status, 'ok');
+  assert.ok(isDiscovered(save, 'withypede') && !('brackenstride' in save.collection.discovered));
+  assert.deepEqual([save.collection.favourites, save.battles.deck], [['withypede'], ['mosskip', 'withypede', 'cobblet']]);
+  assert.deepEqual([save.collection.owned, save.battles.beaten, save.profile], [fourth.collection.owned, fourth.battles.beaten, fourth.profile]);
 });
 
 test('damaged battle records are repaired', () => {

@@ -35,10 +35,10 @@ export const ROLES = Object.freeze({
   defender: 'Defender', support: 'Support', striker: 'Striker', swift: 'Swift', disruptor: 'Disruptor', tactician: 'Tactician',
 });
 
-/** Base attributes at level 1. `max` is the top of the scale when drawn as a line. Health sets a creature's size, and its energy cost follows. */
+/** Base attributes at level 1. `attack` is shown as Strength, because "attack" on a card is the damage of its free attack. `max` is the top of the scale when drawn as a line. Health sets a creature's size, and its energy cost follows. */
 export const ATTRIBUTES = Object.freeze([
   { id: 'health', name: 'Health', max: 15 },
-  { id: 'attack', name: 'Attack', max: 10 },
+  { id: 'attack', name: 'Strength', max: 10 },
   { id: 'defence', name: 'Defence', max: 10 },
   { id: 'speed', name: 'Speed', max: 10 },
   { id: 'accuracy', name: 'Accuracy', max: 10 },
@@ -47,7 +47,7 @@ export const ATTRIBUTES = Object.freeze([
 ]);
 
 /**
- * Every creature at the same evolution stage shares one attribute total (health and energy aside),
- * so a Common is worth training as much as a Mythic. `npm run balance` checks what the numbers do in battle.
+ * Every creature shares one attribute total (health and energy aside), so a Common is worth
+ * training as much as a Mythic. `npm run balance` checks what the numbers do in battle.
  */
-export const ATTRIBUTE_BUDGET = Object.freeze({ canEvolve: 25, fullyGrown: 30 });
+export const ATTRIBUTE_BUDGET = 30;

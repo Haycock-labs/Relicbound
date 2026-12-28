@@ -628,6 +628,8 @@ The exact online battle architecture must be documented before multiplayer imple
 
 ## 7. CREATURE PROGRESSION AND EVOLUTION
 
+**Luke's decisions, 28 December 2026: creatures do not evolve, and none are related to each other. Levels change how a card looks, never its strength in battle.** These replace the evolution parts of this section and every other mention of evolution in this document.
+
 Creatures develop through normal gameplay.
 
 Progression includes:

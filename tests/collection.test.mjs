@@ -43,10 +43,10 @@ test('discovering again keeps the first date', () => {
 test('filters by element and status, alone and together', () => {
   const save = saveWithStarter();
   assert.equal(ids(save).length, CREATURES.length);
-  assert.deepEqual(ids(save, { element: 'ember' }), ['cindrel', 'kilnmarten', 'clinkerjaw', 'smoulderpip']);
+  assert.deepEqual(ids(save, { element: 'ember' }), ['cindrel', 'strikehare', 'clinkerjaw', 'smoulderpip']);
   assert.deepEqual(ids(save, { status: 'discovered' }), ['mosskip', 'cindrel', 'noxling']);
   assert.deepEqual(ids(save, { status: 'bonded' }), ['mosskip']);
-  assert.deepEqual(ids(save, { element: 'ember', status: 'undiscovered' }), ['kilnmarten', 'clinkerjaw', 'smoulderpip']);
+  assert.deepEqual(ids(save, { element: 'ember', status: 'undiscovered' }), ['strikehare', 'clinkerjaw', 'smoulderpip']);
 });
 
 test('search ignores case, spaces and accents, and finds numbers', () => {

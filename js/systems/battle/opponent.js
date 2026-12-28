@@ -7,13 +7,15 @@ import { act, canAttack, canBlock, creatureCost, findOnTable, fullHealth, hitFor
 
 /**
  * specials  whether it uses special moves
- * blocks    'late' only blocks when it would otherwise lose, 'trades' blocks whenever it gains
+ * charms    whether it uses charms
+ * plans     whether it works out which attack is best. Without this it sends everyone except its toughest creature
+ * blockers  how many attackers it will block at once
  * caution   how much it keeps back to answer the next attack. 0 never thinks of it
  */
 export const SKILLS = Object.freeze({
-  novice: { name: 'Novice', specials: false, blocks: 'late', caution: 0 },
-  steady: { name: 'Steady', specials: true, blocks: 'trades', caution: 0 },
-  sharp: { name: 'Sharp', specials: true, blocks: 'trades', caution: 0.25 },
+  novice: { name: 'Novice', specials: false, charms: false, plans: false, blockers: 1, caution: 0 },
+  steady: { name: 'Steady', specials: true, charms: true, plans: true, blockers: Infinity, caution: 0 },
+  sharp: { name: 'Sharp', specials: true, charms: true, plans: true, blockers: Infinity, caution: 0.25 },
 });
 
 /** Being close to losing matters more than the same health earlier on. */
@@ -59,7 +61,7 @@ export function chooseBlocks(battle, skillId) {
   for (;;) {
     const gain = ({ spared, trade }) => trade + keeperWorth(health - coming + spared) - keeperWorth(health - coming);
     const [best] = options.filter(free).sort((a, b) => gain(b) - gain(a));
-    if (!best || gain(best) <= 0 || (skill.blocks === 'late' && coming < health)) return blocks;
+    if (!best || gain(best) <= 0 || Object.keys(blocks).length >= skill.blockers) return blocks;
     blocks[best.attacker.cardId] = best.guard.cardId;
     coming -= best.spared;
   }
@@ -70,7 +72,12 @@ function chooseAttack(battle, skill) {
   const side = battle.active;
   const able = battle.keepers[side].table.filter((card) => canAttack(battle, card));
   if (!able.length) return null;
-  if (skill.blocks === 'late') return { type: 'attack', attackerIds: able.map(({ cardId }) => cardId) };
+  if (!skill.plans) {
+    const guard = able.reduce((toughest, card) => (card.health > toughest.health ? card : toughest));
+    const home = battle.keepers[side].table.some((card) => canBlock(card) && !able.includes(card)) ? null : guard;
+    const attackers = able.filter((card) => card !== home);
+    return attackers.length ? { type: 'attack', attackerIds: attackers.map(({ cardId }) => cardId) } : null;
+  }
   let best = { value: score(battle, side, skill), action: null };
   for (let mask = 1; mask < 2 ** able.length; mask += 1) {
     const action = { type: 'attack', attackerIds: able.filter((_, index) => mask & (1 << index)).map(({ cardId }) => cardId) };
@@ -87,7 +94,7 @@ function options(battle, skill) {
   const aimed = (type, card) => ((type === 'special' || card.kind === 'charm') && needsTarget(card)
     ? targetsFor(battle, card).map(({ cardId }) => ({ type, cardId: card.cardId, targetId: cardId })) : [{ type, cardId: card.cardId }]);
   return [
-    ...hand.filter((card) => !playBlocked(battle, card)).flatMap((card) => aimed('play', card)),
+    ...hand.filter((card) => (skill.charms || card.kind === 'creature') && !playBlocked(battle, card)).flatMap((card) => aimed('play', card)),
     ...(skill.specials ? table.filter((card) => !specialBlocked(battle, card)).flatMap((card) => aimed('special', card)) : []),
   ];
 }

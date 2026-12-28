@@ -20,7 +20,7 @@ import { buildDeck, recordBattle } from '../systems/battle/roster.js';
 import { html, onAction, render } from '../utils/dom.js';
 
 /** How long each event stays on screen, in milliseconds. Anything missing takes no time. */
-const PACE = { turn: 700, draw: 260, discard: 500, wound: 620, hurt: 420, fall: 420, heal: 480, shield: 420, status: 420, tire: 360, ready: 360, arrive: 620, charm: 850, special: 720, attack: 650, clash: 420, over: 600 };
+const PACE = { turn: 700, draw: 260, discard: 500, wound: 620, hurt: 420, fall: 420, heal: 480, shield: 420, status: 420, tire: 360, ready: 360, arrive: 620, charm: 850, special: 720, attack: 650, clash: 750, over: 600 };
 const FAST = 0.4;
 const PLAY_REASONS = { energy: 'You need more energy.', full: 'Your side of the table is full.', target: 'It would do nothing right now.' };
 const SPECIAL_REASONS = { energy: 'Not enough energy', tired: 'Resting until your next turn', fresh: 'Just arrived', silenced: 'Silenced', target: 'Nothing to use it on' };
@@ -49,6 +49,7 @@ function describe(event, opponent) {
     case 'charm': return `${mine ? 'You use' : `${opponent.name} uses`} ${cardName(card)}. ${getCharm(card.id).text}`;
     case 'special': return `${ownerName(after)} uses ${getAbility(event.abilityId).name}.`;
     case 'attack': return `${mine ? 'You attack' : `${opponent.name} attacks`} with ${event.attackerIds.length}.`;
+    case 'clash': return event.blocker ? `${ownerName(event.blocker)} blocks ${cardName(after)}.` : `${ownerName(after)} gets through.`;
     case 'wound': return event.cause === 'empty' ? `${mine ? 'Your' : 'Their'} deck is empty, so ${mine ? 'you lose' : 'they lose'} ${amount}.` : `${mine ? 'You take' : `${opponent.name} takes`} ${amount}.`;
     case 'fall': return `${ownerName(after)} is out of the battle.`;
     case 'status': return `${ownerName(after)} is ${event.status}. ${STATUSES[event.status]}`;
@@ -271,7 +272,7 @@ export const battleFightScreen = {
           <button type="button" class="button button--small button--primary" id="command-play" data-action="play" ${blocked ? html`aria-disabled="true"` : ''}>Play for ${costOf(card)} energy</button>`;
       }
       const { attack, defence } = getCreature(card.id).attributes;
-      if (card.side !== PLAYER) return html`${heading}<p class="hint">Attack ${attack}, defence ${defence}. ${specialText(card)}.</p>`;
+      if (card.side !== PLAYER) return html`${heading}<p class="hint">Strength ${attack}, defence ${defence}. ${specialText(card)}.</p>`;
       const blocked = specialBlocked(game.battle, card);
       return html`${heading}<p class="hint">${specialText(card)}.${blocked && SPECIAL_REASONS[blocked] ? html` <b>${SPECIAL_REASONS[blocked]}.</b>` : ''}</p>
         <button type="button" class="button button--small button--secondary" id="command-special" data-action="special" ${blocked ? html`aria-disabled="true"` : ''}>${specialOf(card).name} for ${specialOf(card).energy} energy</button>`;

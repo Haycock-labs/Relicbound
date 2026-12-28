@@ -6,6 +6,8 @@
  */
 import { isPlainObject } from '../utils/validation.js';
 
+const REPLACED = Object.freeze({ brackenstride: 'withypede', kilnmarten: 'strikehare', noctavane: 'shuttersloth' });
+
 export const MIGRATIONS = Object.freeze({
   /** Version 2 adds favourites. A damaged collection is left for validation to repair. */
   1: (save) => (isPlainObject(save.collection)
@@ -22,6 +24,22 @@ export const MIGRATIONS = Object.freeze({
     if (!isPlainObject(save.battles)) return save;
     const { team, ...battles } = save.battles;
     return { ...save, battles: { ...battles, deck: [] } };
+  },
+  /** Version 5 puts new creatures in the places of three evolved forms. Whoever found the old one has found the new one. */
+  4: (save) => {
+    const swap = (id) => (Object.hasOwn(REPLACED, id) ? REPLACED[id] : id);
+    const swapAll = (list) => (Array.isArray(list) ? list.map(swap) : list);
+    const { collection, battles } = save;
+    return {
+      ...save,
+      collection: isPlainObject(collection) ? {
+        ...collection,
+        discovered: isPlainObject(collection.discovered) ? Object.fromEntries(Object.entries(collection.discovered).map(([id, seenAt]) => [swap(id), seenAt])) : collection.discovered,
+        favourites: swapAll(collection.favourites),
+        owned: Array.isArray(collection.owned) ? collection.owned.map((entry) => (isPlainObject(entry) ? { ...entry, creatureId: swap(entry.creatureId) } : entry)) : collection.owned,
+      } : collection,
+      battles: isPlainObject(battles) ? { ...battles, deck: swapAll(battles.deck) } : battles,
+    };
   },
 });
 

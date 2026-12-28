@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
 import { test } from 'node:test';
 import { ABILITIES, getAbility, STATUSES, TARGETS } from '../js/data/abilities.js';
-import { CREATURES, getCreature, getEvolutionLine, STARTERS } from '../js/data/creatures.js';
+import { CREATURES, getCreature, STARTERS } from '../js/data/creatures.js';
 import { DISTRICTS, getDistrict } from '../js/data/districts.js';
 import { ATTRIBUTE_BUDGET, ATTRIBUTES, CATEGORIES, ELEMENTS, RARITIES, ROLES } from '../js/data/elements.js';
 import { isAttack, MAX_DAMAGE } from '../js/systems/battle-rules.js';
@@ -63,27 +63,20 @@ for (const creature of CREATURES) {
 test('rarity does not decide strength', () => {
   for (const creature of CREATURES) {
     const total = ATTRIBUTES.filter(({ id }) => id !== 'energy' && id !== 'health').reduce((sum, { id }) => sum + creature.attributes[id], 0);
-    assert.equal(total, creature.evolution?.to ? ATTRIBUTE_BUDGET.canEvolve : ATTRIBUTE_BUDGET.fullyGrown, creature.name);
+    assert.equal(total, ATTRIBUTE_BUDGET, creature.name);
   }
 });
 
-test('creatures come in many sizes, and grow when they evolve', () => {
+test('creatures come in many sizes', () => {
   assert.ok(new Set(CREATURES.map(({ attributes }) => attributes.health)).size >= 8);
-  for (const { attributes, evolution } of CREATURES) if (evolution?.to) assert.ok(getCreature(evolution.to.id).attributes.health > attributes.health);
 });
 
-test('evolution links agree in both directions and never loop', () => {
+test('no creature is related to another', () => {
   for (const creature of CREATURES) {
-    const { from, to } = creature.evolution ?? {};
-    if (to) {
-      assert.equal(getCreature(to.id).evolution.from, creature.id);
-      assert.ok(to.level > 1);
-    }
-    if (from) assert.equal(getCreature(from).evolution.to.id, creature.id);
+    assert.ok(!('evolution' in creature), creature.name);
+    const words = [creature.description, creature.epithet, creature.rumour].join(' ');
+    for (const other of CREATURES) if (other !== creature) assert.ok(!words.includes(other.name), `${creature.name} mentions ${other.name}`);
   }
-  assert.deepEqual(getEvolutionLine('brackenstride').map(({ id }) => id), ['mosskip', 'brackenstride']);
-  assert.deepEqual(getEvolutionLine('cobblet').map(({ id }) => id), ['cobblet']);
-  assert.deepEqual(getEvolutionLine('missing'), []);
 });
 
 test('abilities are well formed and all in use', () => {

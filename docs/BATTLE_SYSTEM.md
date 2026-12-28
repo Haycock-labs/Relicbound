@@ -45,12 +45,13 @@ Each side starts with 5 cards. Whoever goes second starts with 7, because going 
 
 ## Damage
 
-- **Damage is the attack's power, plus 1 for every full 3 points the attacker's attack is above the target's defence, or minus 1 for every full 3 points below.** A hit takes at least 1 and at most 6, so only the smallest creatures can fall to a single hit.
+- **Damage is the attack's power, plus 1 for every full 3 points the attacker's strength is above the target's defence, or minus 1 for every full 3 points below.** A hit takes at least 1 and at most 6, so only the smallest creatures can fall to a single hit.
+- **Attack** on a card is the damage of its free attack, before strength and defence. **Strength** is the attribute called `attack` in the code.
 - A Keeper is hit as if it had 6 defence.
 - Charms do exactly what they say, whatever the target's defence.
 - The only chance in a battle is the shuffle. The same attack on the same target always does the same damage.
 
-Example: Cindrel has 6 attack and Mosskip has 5 defence. The gap is under 3, so an attack with power 4 takes 4 of Mosskip's 7 health.
+Example: Cindrel has 6 strength and Mosskip has 6 defence. The gap is under 3, so an attack with power 4 takes 4 of Mosskip's 7 health.
 
 ## Special moves and conditions
 
@@ -84,9 +85,11 @@ The rules are in `js/systems/battle/engine.js`. It uses a seed for the shuffle a
 
 | Level | What it does |
 | --- | --- |
-| Novice | Plays cards, attacks with everything and only blocks to avoid losing. No special moves |
-| Steady | Uses special moves, attacks when it gains and blocks when the trade is good |
-| Sharp | The same, and keeps some creatures back to block |
+| Novice | Plays creatures only. Attacks with everyone except its toughest creature, and blocks one attacker at a time. No charms or special moves |
+| Steady | Uses charms and special moves, attacks when it gains and blocks when the trade is good |
+| Sharp | The same, and keeps more creatures back to block |
+
+In computer battles, Novice blocks about 76% of attacks, Steady 73% and Sharp 61%.
 
 The six opponents and their decks are in `js/data/opponents.js`.
 
@@ -136,7 +139,7 @@ Look at Topiarch and Gantrix first when the numbers are next changed.
 - The element matrix. Nothing is stronger against anything else yet.
 - What accuracy and resistance do. They are recorded, but the damage rule does not use them.
 - Numbers for the passives.
-- How levels change attack and defence and health.
+- Which frames and effects each level unlocks. Levels never change attack, health or moves.
 - Whether players choose their charms, and how new ones are earned.
 
 ## Set aside
