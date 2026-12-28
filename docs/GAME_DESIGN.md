@@ -22,4 +22,5 @@ The specification does not settle these. Each is easy to change.
 | All creatures at the same evolution stage share one attribute total | `js/data/elements.js` |
 | Rarity and role filters leave out undiscovered creatures, and sorting puts them last, so neither gives anything away | `js/systems/collection.js` |
 | Starters evolve at level 16 | `js/data/creatures/starters.js` |
-| The 15 creatures besides the starters, and every ability | `js/data` |
+| Potkin, a Common, evolves into Topiarch at level 18 | `js/data/creatures/cute.js` |
+| The 27 creatures besides the starters, and every ability | `js/data` |
