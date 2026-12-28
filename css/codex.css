@@ -17,43 +17,11 @@
 .chip[aria-pressed="true"] { background: color-mix(in srgb, var(--el) 20%, var(--ink-900)); border-color: var(--el); color: var(--text); }
 
 .codex__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: var(--s3); }
-.card {
-  position: relative; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); overflow: hidden; isolation: isolate; height: 100%;
-  border-radius: var(--radius-lg); border: 1px solid transparent; color: var(--text); text-decoration: none;
-  background:
-    radial-gradient(75% 48% at 50% 44%, color-mix(in srgb, var(--el) 34%, transparent), transparent) padding-box,
-    linear-gradient(var(--ink-800), var(--ink-950)) padding-box,
-    linear-gradient(160deg, var(--rarity), var(--ink-600) 45%, var(--ink-700) 70%, var(--rarity)) border-box;
-  transition: transform var(--fast) var(--ease);
-}
-/* Rarity frames: plain edge, corner light, full edge, then a second inner rule for the highest three */
-.card:is([data-rarity="epic"], [data-rarity="legendary"], [data-rarity="mythic"]):not(.card--unknown)::after {
-  content: ""; position: absolute; inset: 4px; border-radius: 17px; pointer-events: none;
-  border: 1px solid color-mix(in srgb, var(--rarity) 55%, transparent);
-}
-.card:is([data-rarity="legendary"], [data-rarity="mythic"]):not(.card--unknown) { box-shadow: 0 0 22px -4px color-mix(in srgb, var(--rarity) 60%, transparent); }
+.card { position: relative; display: block; border-radius: 4%/2.7%; text-decoration: none; transition: transform var(--fast) var(--ease); }
 .card:active { transform: scale(.98); }
-.card__top { display: flex; justify-content: space-between; align-items: center; min-height: 34px; padding: var(--s2) var(--s3) 0; font-size: var(--text-xs); }
-.card__number { color: var(--text-soft); font-variant-numeric: tabular-nums; font-weight: 500; }
-.card__bonded { display: inline-flex; align-items: center; gap: 3px; color: var(--jade-bright); font-weight: 600; }
-.card__bonded .icon { width: 17px; }
-.card__glyph { position: absolute; z-index: -1; right: -22%; top: 4%; width: 92%; color: var(--el); opacity: .1; }
-.card__glyph .icon { width: 100%; height: auto; stroke-width: .7; }
-.card .art { padding: 0 6%; }
-.card__foot { display: grid; gap: 5px; padding: 0 var(--s3) var(--s3); }
-.card__name { font: 600 1.7rem/.95 var(--font-display); overflow-wrap: anywhere; }
-.card .element-tag { font-size: var(--text-xs); }
-.card .element-tag .icon { width: 16px; height: 16px; }
-.card .rarity { flex-wrap: wrap; gap: 2px var(--s2); }
-.card__stats { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; margin-top: 3px; padding-top: 7px; border-top: 1px solid var(--hairline-strong); font-size: .7rem; color: var(--text-soft); line-height: 1.2; }
-.card__stats b { display: block; font-size: var(--text-md); font-weight: 600; color: var(--text); }
-.card--unknown {
-  --rarity: var(--ink-700);
-  background:
-    radial-gradient(75% 48% at 50% 44%, color-mix(in srgb, var(--el) 24%, transparent), transparent) padding-box,
-    linear-gradient(var(--ink-850), var(--ink-950)) padding-box, linear-gradient(var(--ink-700), var(--ink-700)) border-box;
-}
-.card--unknown .card__name { font: 500 var(--text-sm)/1.2 var(--font-ui); color: var(--text-soft); }
+.card .relic-card { width: 100%; }
+.card .relic-card__frame { box-shadow: 0 0 0 2px var(--rarity); }
+.card :is([data-rarity="legendary"], [data-rarity="mythic"]) .relic-card__frame { box-shadow: 0 0 0 2px var(--rarity), 0 0 22px -2px color-mix(in srgb, var(--rarity) 70%, transparent); }
 @media (hover: hover) { .card:hover { transform: translateY(-4px); } }
 @media (min-width: 700px) { .codex__grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--s4); } }
 .empty { display: grid; justify-items: center; gap: var(--s3); padding: var(--s7) var(--s4); text-align: center; color: var(--text-soft); }
@@ -86,6 +54,21 @@
 .relic-card__move b { display: flex; align-items: center; gap: .8cqw; font-size: 5.2cqw; font-variant-numeric: tabular-nums; }
 .relic-card__move .icon { width: 4.2cqw; height: 4.2cqw; stroke-width: 2.2; }
 .relic-card__level { left: 33%; top: 91.2%; width: 34%; height: 3.6%; font-size: 4cqw; font-weight: 600; }
+
+.relic-card > .relic-card__note { display: none; }
+.relic-card--unknown { --rarity: var(--ink-700); }
+.relic-card--unknown .relic-card__frame { filter: brightness(.55) saturate(.6); }
+.relic-card--unknown :is(.relic-card__name, .relic-card__element, .relic-card__note) { color: #f1e4c8; }
+/* Compact: on a card this narrow the small print goes, and what stays is drawn larger. */
+@container (max-width: 240px) {
+  .relic-card > :is(.relic-card__number, .relic-card__text, .relic-card__level), .relic-card__stat .icon { display: none; }
+  .relic-card__name { font-size: 10.5cqw; }
+  .relic-card__element .icon { width: 10cqw; height: 10cqw; }
+  .relic-card__rarity { font-size: max(.69rem, 7cqw); }
+  .relic-card__stat b { font-size: max(.6rem, 6.6cqw); }
+  .relic-card > .relic-card__note { display: flex; flex-direction: column; left: 16%; top: 75.5%; width: 68%; height: 14%; font-size: max(.75rem, 7.6cqw); font-weight: 500; }
+  .relic-card__note span:first-child { font-weight: 700; font-variant-numeric: tabular-nums; }
+}
 
 /* Detail */
 .detail { min-height: 100%; padding: var(--pad-top) var(--pad-right) var(--pad-bottom) var(--pad-left); background: radial-gradient(100% 340px at 50% 170px, color-mix(in srgb, var(--el) 26%, transparent), transparent); }
@@ -120,4 +103,4 @@
 }
 /* The card is taller than a phone held sideways, so there it scrolls with the page. */
 @media (orientation: landscape) and (max-height: 560px) { .detail__stage--card { position: relative; top: 0; } }
-html[data-ambience="off"] :is(.starter__stage::before, .card__glyph, .detail__glyph) { display: none; }
+html[data-ambience="off"] :is(.starter__stage::before, .detail__glyph) { display: none; }
