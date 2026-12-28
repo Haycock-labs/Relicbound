@@ -2,7 +2,7 @@
  * Plays thousands of simple battles to check the balance of attacks, attack and defence. Run with `npm run balance`.
  *
  * This is a test of the numbers, not the battle engine. It uses the rules in js/systems/battle-rules.js and
- * leaves out the grid, movement, range, elements, passives and switching, which arrive with Phase 4.
+ * leaves out the grid, movement, range and switching, which js/systems/battle/engine.js handles.
  */
 import { pathToFileURL } from 'node:url';
 import { getAbility } from '../js/data/abilities.js';

@@ -6,7 +6,7 @@
  * A test fails if they are out of date.
  */
 /* precache:start */
-const REVISION = '7d22b8578a9a';
+const REVISION = '32a8f4241653';
 const FILES = [
   'assets/backgrounds/battle.svg',
   'assets/backgrounds/city.svg',
@@ -55,6 +55,7 @@ const FILES = [
   'assets/ui/chevron.svg',
   'assets/ui/emblem.svg',
   'css/base.css',
+  'css/battle.css',
   'css/browse.css',
   'css/codex.css',
   'css/components.css',
@@ -79,10 +80,13 @@ const FILES = [
   'js/data/creatures/terrifying.js',
   'js/data/districts.js',
   'js/data/elements.js',
+  'js/data/opponents.js',
   'js/router.js',
   'js/save/adapters.js',
   'js/save/migrations.js',
   'js/save/schema.js',
+  'js/screens/battle-fight.js',
+  'js/screens/battle-team.js',
   'js/screens/battle.js',
   'js/screens/collection.js',
   'js/screens/compare.js',
@@ -97,6 +101,10 @@ const FILES = [
   'js/state.js',
   'js/storage.js',
   'js/systems/battle-rules.js',
+  'js/systems/battle/engine.js',
+  'js/systems/battle/grid.js',
+  'js/systems/battle/opponent.js',
+  'js/systems/battle/roster.js',
   'js/systems/cloud-sync.js',
   'js/systems/collection.js',
   'js/systems/preferences.js',

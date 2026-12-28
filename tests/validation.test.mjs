@@ -26,7 +26,7 @@ test('bad values are repaired one by one and good ones are kept', () => {
   });
   assert.equal(status, 'repaired');
   assert.equal(save.profile.name, 'Luke');
-  assert.deepEqual(save.settings, { motion: 'reduced', textSize: 'standard', ambience: 'on', codexPreview: 'off' });
+  assert.deepEqual(save.settings, { motion: 'reduced', textSize: 'standard', ambience: 'on', codexPreview: 'off', battleSpeed: 'normal' });
   assert.equal(save.progression.xp, 0);
   assert.equal(save.collection.owned[0].level, MAX_LEVEL);
   assert.equal(save.collection.owned[0].bond, 0);

@@ -1,6 +1,6 @@
 /**
  * The battle arithmetic. Pure rules with no randomness, so a server can replay them.
- * There is no battle to play yet: the Codex explains these rules and tools/battle-sim.mjs tests them.
+ * js/systems/battle/engine.js plays battles with these, the Codex explains them and tools/battle-sim.mjs tests them.
  * docs/BATTLE_SYSTEM.md explains the choices.
  */
 

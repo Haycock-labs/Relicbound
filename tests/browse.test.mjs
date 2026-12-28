@@ -60,7 +60,7 @@ test('a version 1 save keeps everything and gains an empty favourites list', () 
   assert.equal(oldSave.version, 1);
   const { status, save } = inspectSave(oldSave, NOW);
   assert.equal(status, 'ok');
-  assert.deepEqual(save, { ...oldSave, version: SAVE_VERSION, collection: { ...oldSave.collection, favourites: [] } });
+  assert.deepEqual(save, { ...oldSave, version: SAVE_VERSION, collection: { ...oldSave.collection, favourites: [] }, battles: createSave(NOW).battles, settings: { ...oldSave.settings, battleSpeed: 'normal' } });
 });
 
 test('a version 1 save can be played on, and its favourites survive a reload', async () => {

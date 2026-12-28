@@ -17,7 +17,7 @@ const evolutionSection = (creature, isKnown) => {
   return html`<h2>Evolution</h2><ol class="evolution">${line.map((form) => {
     const known = isKnown(form.id);
     const from = form.evolution.from && getCreature(form.evolution.from);
-    return html`<li><a href="#/collection/${form.id}" data-element="${form.element}" ${form.id === creature.id ? 'aria-current="true"' : ''}>
+    return html`<li><a href="#/collection/${form.id}" data-element="${form.element}" ${form.id === creature.id ? html`aria-current="true"` : ''}>
       ${creatureArt(form, { silhouette: !known })}<strong>${known ? form.name : 'Undiscovered'}</strong>
       <small>${from ? `From level ${from.evolution.to.level}` : 'First form'}</small></a></li>`;
   })}</ol>`;

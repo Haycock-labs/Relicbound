@@ -33,7 +33,7 @@ export const homeScreen = {
       <div class="home__panel">
         <div class="home__name"><h1 class="creature-name">${creature.name}</h1><p>Level ${owned.level}</p></div>
         ${progressLine('Bond', bondRank(owned.bond), owned.bond, MAX_BOND)}
-        <button type="button" id="evening" class="button button--primary button--large" data-action="evening" ${available ? '' : 'aria-disabled="true"'}>
+        <button type="button" id="evening" class="button button--primary button--large" data-action="evening" ${available ? '' : html`aria-disabled="true"`}>
           ${icon('evening')}${available ? 'Share the evening' : 'Evening shared. Back tomorrow'}</button>
         <div class="stops">
           <a class="stop" href="#/collection"><span class="stop__node" aria-hidden="true"></span>

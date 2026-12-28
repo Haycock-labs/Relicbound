@@ -44,14 +44,14 @@ export const moveFacts = (ability) => html`${moveEffects(ability).map(({ label, 
 
 /** The damage rule in words. The numbers come from the rule itself. */
 export const damageRule = () => html`<p class="hint">Every Relic has ${MAX_HEALTH} health. An attack takes its power from the target's health,
-  with 1 more for every ${GAP_PER_DAMAGE} points the attacker's attack is above the target's defence, and 1 less for every ${GAP_PER_DAMAGE} below. A hit always takes at least ${MIN_DAMAGE}. Battles are not playable yet.</p>`;
+  with 1 more for every ${GAP_PER_DAMAGE} points the attacker's attack is above the target's defence, and 1 less for every ${GAP_PER_DAMAGE} below. A hit always takes at least ${MIN_DAMAGE}. Passives have no effect in battles yet.</p>`;
 
 export const abilityList = (abilityIds) => html`
   <ul class="abilities">${abilityIds.map(getAbility).map((ability) => html`
     <li class="ability" data-element="${ability.element}">
       <span class="ability__icon">${icon(ability.element)}</span>
       <div><h4>${ability.name}</h4><p>${ability.description}</p></div>
-      <p class="ability__facts"><span>${ABILITY_SLOTS[ability.slot]}</span>${ability.slot === 'passive' ? html`<span>Always on</span>`
+      <p class="ability__facts"><span>${ABILITY_SLOTS[ability.slot]}</span>${ability.slot === 'passive' ? html`<span>No effect yet</span>`
         : moveFacts(ability)}</p>
     </li>`)}</ul>`;
 

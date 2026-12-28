@@ -1,6 +1,6 @@
 /**
- * Every creature's attacks, special moves and passives. Phase 4 will let players use them. Until then
- * tools/battle-sim.mjs plays them out to check the numbers. docs/BATTLE_SYSTEM.md has the rules.
+ * Every creature's attacks, special moves and passives. js/systems/battle/engine.js carries them
+ * out, apart from passives, which have no effect yet. tools/battle-sim.mjs checks the numbers. docs/BATTLE_SYSTEM.md has the rules.
  *
  * slot      basic | active | passive. Each creature has one of each.
  *           An active that does damage is a second attack. The others heal or shield.

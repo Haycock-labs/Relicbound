@@ -1,6 +1,6 @@
 # Battle system
 
-The attacks and the damage rule are decided. The battle itself is Phase 4 and cannot be played yet.
+Battles against computer opponents can be played. Element advantages and passives are still to come.
 
 Luke asked on 28 December 2026 for 10 health on every creature, and one or two attacks each with a power sized against it. That replaces two parts of the Master Specification: health as a different number for each creature (3.7), and two active abilities each (3.8).
 
@@ -15,6 +15,40 @@ Luke asked on 28 December 2026 for 10 health on every creature, and one or two a
 - Speed decides who acts first.
 
 Example: Cindrel has 6 attack and Mosskip has 5 defence. The gap is under 3, so Ember Dash (power 4) takes 4 of Mosskip's 10 health.
+
+## The battlefield and turns
+
+The grid is 5 × 5. Each side starts with up to three creatures in the middle of its own row, and up to two in reserve. Some opponents fight where tiles are blocked.
+
+1. Each round, every creature on the field acts once, fastest first. Slowed creatures go last. When speeds are equal, the player's side goes first in odd rounds and the opponent's in even ones.
+2. A turn starts with burning, then one energy.
+3. The creature may move once, up to two tiles, or three if its speed is 7 or more or its attack only reaches the next tile. It cannot move diagonally or through anything. A move can be undone until something else is done.
+4. It then does one thing, which ends the turn: attack, special move, guard, swap or nothing.
+
+- **Reach** counts tiles along rows and columns, not diagonals. Blocked tiles stop movement, not attacks.
+- **An area** covers the chosen tile and the four beside it, and only hits foes.
+- **Guard** takes 2 off each hit until the creature's next turn. A hit still does at least 1.
+- **Shields** last until they are used up. They do not add together: the larger one stays.
+- **Swap** puts a reserve on the same tile. The creature that leaves keeps its health and can come back.
+- **A run-up**, such as Ember Dash, moves the attacker towards its target first. A rooted creature attacks without it.
+- **A push** goes straight away from the attacker and stops at an edge, a blocked tile or another creature.
+- When a creature falls, the next reserve steps in and acts from the next round.
+- A side loses when all its creatures have fallen. After round 30, the side with more health left wins.
+
+The rules are in `js/systems/battle/engine.js`. It uses no chance and no page code, so a server can replay a battle from its list of actions.
+
+## Opponents
+
+`js/systems/battle/opponent.js` tries every tile and move on a copy of the battle, scores the results and takes the best. It is ordinary programming, not AI.
+
+| Level | What it does |
+| --- | --- |
+| Novice | Uses only its free attack, and does not mind where it stands |
+| Steady | Uses special moves, tries to finish hurt creatures and is a little careful |
+| Keen | Also plays its best six ideas two turns ahead, and swaps out hurt creatures |
+| Sharp | The same, six turns ahead |
+
+The tests check that each level beats the one before it in at least 13 of 20 matched battles. The six opponents are in `js/data/opponents.js`.
 
 ## Moves
 
@@ -40,7 +74,7 @@ Each creature has three:
 
 One against one is far less even, because creatures that hit an area or help a team are at their best in a team. The specification's battles are always between teams.
 
-The simulation leaves out the grid, movement, range, elements, passives and swapping creatures. It cannot say whether a battle is fun, so the numbers need checking again when Phase 4 can be played.
+That simulation leaves out the grid, movement, range and swapping. In 800 computer battles on the real grid, with random teams of five, most took 6 to 10 rounds and the longest 13. Creatures that attack from a distance gain there, and creatures that must get close lose a little: teams with any given creature won between about 34% and 64% of the time. Hackmare, Potkin and Topiarch are the weakest, so look at them first when the numbers are next changed.
 
 ## Still to decide
 

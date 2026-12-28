@@ -6,6 +6,8 @@ import { APP_ID } from './config.js';
 import { isCreatureId } from './data/creatures.js';
 import { Router } from './router.js';
 import { battleScreen } from './screens/battle.js';
+import { battleFightScreen } from './screens/battle-fight.js';
+import { battleTeamScreen } from './screens/battle-team.js';
 import { collectionScreen } from './screens/collection.js';
 import { compareScreen } from './screens/compare.js';
 import { creatureScreen } from './screens/creature.js';
@@ -18,6 +20,7 @@ import { starterScreen } from './screens/starter.js';
 import { titleScreen } from './screens/title.js';
 import { Store } from './state.js';
 import { SaveRepository } from './storage.js';
+import { isOpen } from './systems/battle/roster.js';
 import { createCloudSync } from './systems/cloud-sync.js';
 import { applyPreferences, isMotionReduced, watchSystemMotion } from './systems/preferences.js';
 import { registerServiceWorker } from './systems/pwa.js';
@@ -37,6 +40,8 @@ const ROUTES = [
   { path: 'compare/:id', screen: compareScreen },
   { path: 'compare/:id/:other', screen: compareScreen },
   { path: 'battle', screen: battleScreen },
+  { path: 'battle/fight', screen: battleFightScreen },
+  { path: 'battle/:opponent', screen: battleTeamScreen },
   { path: 'sanctuary', screen: sanctuaryScreen },
   { path: 'profile', screen: profileScreen },
 ];
@@ -135,6 +140,7 @@ async function boot() {
       if (!route.open && !starter) return 'starter';
       if (route.path === 'starter' && starter) return 'home';
       if (params.id && !isCreatureId(params.id)) return 'collection';
+      if (params.opponent && !isOpen(store.state, params.opponent)) return 'battle';
       return null;
     },
     onChange: (match) => host.show(match),
