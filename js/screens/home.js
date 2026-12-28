@@ -3,6 +3,7 @@ import { creatureArt, progressLine } from '../components/creature-parts.js';
 import { icon } from '../components/icons.js';
 import { showToast } from '../components/toast.js';
 import { MAX_BOND } from '../save/schema.js';
+import { cardLevel } from '../systems/card-levels.js';
 import { collectionSummary, getCompanion } from '../systems/collection.js';
 import { bondRank, canShareEvening, EVENING_BOND, EVENING_XP, societyRank, shareEvening } from '../systems/progression.js';
 import { html, onAction } from '../utils/dom.js';
@@ -31,7 +32,7 @@ export const homeScreen = {
         <p class="home__speech" id="speech" aria-live="polite">${creature.personality.lines[lineIndex % creature.personality.lines.length]}</p>
       </div>
       <div class="home__panel">
-        <div class="home__name"><h1 class="creature-name">${creature.name}</h1><p>Level ${owned.level}</p></div>
+        <div class="home__name"><h1 class="creature-name">${creature.name}</h1><p>Level ${cardLevel(save, creature.id)}</p></div>
         ${progressLine('Bond', bondRank(owned.bond), owned.bond, MAX_BOND)}
         <button type="button" id="evening" class="button button--primary button--large" data-action="evening" ${available ? '' : html`aria-disabled="true"`}>
           ${icon('evening')}${available ? 'Share the evening' : 'Evening shared. Back tomorrow'}</button>

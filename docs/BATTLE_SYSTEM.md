@@ -139,7 +139,6 @@ Look at Topiarch and Gantrix first when the numbers are next changed.
 - The element matrix. Nothing is stronger against anything else yet.
 - What accuracy and resistance do. They are recorded, but the damage rule does not use them.
 - Numbers for the passives.
-- Which frames and effects each level unlocks. Levels never change attack, health or moves.
 - Whether players choose their charms, and how new ones are earned.
 
 ## Set aside

@@ -32,9 +32,9 @@ Phases come from section 17 of the Master Specification.
 - Choosing charms for a deck. Today every deck has one of each.
 - Keeping a battle when the game is closed. Today it is lost, and nothing else is.
 
-## Decided for Phase 5
+## Started from Phase 5
 
-- Levels unlock card frames and effects only. See [PROGRESSION_SYSTEM.md](PROGRESSION_SYSTEM.md).
+- Card levels and the looks they unlock are built. They change looks only. Bond stories and bonding with more creatures are not. See [PROGRESSION_SYSTEM.md](PROGRESSION_SYSTEM.md).
 
 ## Documents to write when their phase starts
 

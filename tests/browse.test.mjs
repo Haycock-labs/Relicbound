@@ -26,7 +26,8 @@ test('rarity and role filters match discovered creatures and never give away the
 
 test('sorting by name, level and rarity puts undiscovered creatures last, in number order', () => {
   const save = saveWithStarter('noxling');
-  addOwned(save, 'meridrake', 'test', NOW).level = 7;
+  addOwned(save, 'meridrake', 'test', NOW);
+  save.collection.cards = { meridrake: { points: 20, look: 'classic' }, noxling: { points: 2, look: 'classic' } };
   const all = filterCollection(save);
   const hidden = ids(all.filter((entry) => !entry.discovered));
   const sorted = (order) => ids(sortCollection(all, order));
@@ -60,7 +61,7 @@ test('a version 1 save keeps everything and gains an empty favourites list', () 
   assert.equal(oldSave.version, 1);
   const { status, save } = inspectSave(oldSave, NOW);
   assert.equal(status, 'ok');
-  assert.deepEqual(save, { ...oldSave, version: SAVE_VERSION, collection: { ...oldSave.collection, favourites: [] }, battles: createSave(NOW).battles, settings: { ...oldSave.settings, battleSpeed: 'normal' } });
+  assert.deepEqual(save, { ...oldSave, version: SAVE_VERSION, collection: { ...oldSave.collection, owned: oldSave.collection.owned.map(({ level, ...entry }) => entry), favourites: [], cards: {} }, battles: createSave(NOW).battles, settings: { ...oldSave.settings, battleSpeed: 'normal' } });
 });
 
 test('a version 1 save can be played on, and its favourites survive a reload', async () => {

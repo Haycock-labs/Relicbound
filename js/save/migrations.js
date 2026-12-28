@@ -41,6 +41,15 @@ export const MIGRATIONS = Object.freeze({
       battles: isPlainObject(battles) ? { ...battles, deck: swapAll(battles.deck) } : battles,
     };
   },
+  /** Version 6 counts battles for every card, borrowed or not. The level kept with each bonded creature could never rise, so it goes. */
+  5: (save) => {
+    const { collection } = save;
+    if (!isPlainObject(collection)) return save;
+    const owned = Array.isArray(collection.owned)
+      ? collection.owned.map((entry) => { if (!isPlainObject(entry)) return entry; const { level, ...rest } = entry; return rest; })
+      : collection.owned;
+    return { ...save, collection: { ...collection, owned, cards: {} } };
+  },
 });
 
 export function migrate(input, targetVersion, steps = MIGRATIONS) {

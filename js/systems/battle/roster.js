@@ -3,6 +3,7 @@ import { CHARMS } from '../../data/charms.js';
 import { CREATURES } from '../../data/creatures.js';
 import { OPPONENTS } from '../../data/opponents.js';
 import { discover, getCompanion, isDiscovered, isOwned } from '../collection.js';
+import { rewardPlayed } from '../card-levels.js';
 import { PLAYER } from './engine.js';
 
 /** A deck is this many different creatures, with this many copies of each, and one of every charm. */
@@ -38,8 +39,11 @@ export function isOpen(save, opponentId) {
   return index === 0 || (index > 0 && isBeaten(save, OPPONENTS[index - 1].id));
 }
 
-/** Creatures that came to the table, on either side, count as met, win or lose. Returns the new ones. */
-export function recordBattle(save, opponentId, winner, seen, now = new Date()) {
+/**
+ * Creatures `seen` on the table, on either side, count as met, win or lose. The ones the player `played` earn
+ * points towards their card's level. Returns who is newly met and who went up a level.
+ */
+export function recordBattle(save, opponentId, { winner, seen, played }, now = new Date()) {
   const met = [...new Set(seen)].filter((id) => !isDiscovered(save, id));
   for (const id of met) discover(save, id, now);
   save.battles.fought += 1;
@@ -47,5 +51,5 @@ export function recordBattle(save, opponentId, winner, seen, now = new Date()) {
     save.battles.won += 1;
     save.battles.beaten[opponentId] ??= now.toISOString();
   }
-  return met;
+  return { met, raised: rewardPlayed(save, played, winner === PLAYER) };
 }

@@ -5,6 +5,7 @@
 - Cards in the collection and deck builder say their attack and HP in the middle, in place of the element. The attack number is now the same one the battle table shows. The attribute behind it is called Strength.
 - No creature evolves or is related to another. Withypede, Strikehare and Shuttersloth, with placeholder artwork, replace Brackenstride, Kilnmarten and Noctavane. The save format is now version 5.
 - The first two opponents keep a creature back and block. Before, they attacked with everything. The battle now says who blocks whom.
+- Cards level up by being played in battles, borrowed ones included. Levels unlock four new looks, and a Trusted bond unlocks a fifth. Pick one on the creature's page. A look never changes a card's strength. The save format is now version 6.
 - The collection shows every creature on the painted card frame.
 - Painted artwork for Puddlemote.
 - Collection: filter by rarity and role, and sort by number, name, level or rarity.
