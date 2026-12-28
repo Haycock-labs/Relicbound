@@ -1,0 +1,53 @@
+/** Shared vocabulary from sections 3.3 to 3.7 of MASTER_SPECIFICATION.md. */
+
+export const ELEMENTS = Object.freeze({
+  verdant: { id: 'verdant', name: 'Verdant' },
+  ember: { id: 'ember', name: 'Ember' },
+  tidal: { id: 'tidal', name: 'Tidal' },
+  volt: { id: 'volt', name: 'Volt' },
+  umbral: { id: 'umbral', name: 'Umbral' },
+  lumen: { id: 'lumen', name: 'Lumen' },
+  neutral: { id: 'neutral', name: 'Neutral' },
+});
+
+/**
+ * `rank` is how many stops are lit on a rarity line. Rarity is about prestige only:
+ * it must never decide strength, and tests/data.test.mjs checks that it does not.
+ */
+export const RARITIES = Object.freeze({
+  common: { id: 'common', name: 'Common', rank: 1 },
+  uncommon: { id: 'uncommon', name: 'Uncommon', rank: 2 },
+  rare: { id: 'rare', name: 'Rare', rank: 3 },
+  epic: { id: 'epic', name: 'Epic', rank: 4 },
+  legendary: { id: 'legendary', name: 'Legendary', rank: 5 },
+  mythic: { id: 'mythic', name: 'Mythic', rank: 6 },
+});
+export const MAX_RARITY_RANK = Object.keys(RARITIES).length;
+
+/** Visual design categories, not gameplay classes. The full roster aims for ten of each. */
+export const CATEGORIES = Object.freeze({
+  cute: { id: 'cute', name: 'Cute' },
+  strange: { id: 'strange', name: 'Strange' },
+  terrifying: { id: 'terrifying', name: 'Terrifying' },
+});
+
+export const ROLES = Object.freeze({
+  defender: 'Defender', support: 'Support', striker: 'Striker', swift: 'Swift', disruptor: 'Disruptor', tactician: 'Tactician',
+});
+
+/** Base attributes at level 1. `max` is the top of the scale when drawn as a line. */
+export const ATTRIBUTES = Object.freeze([
+  { id: 'health', name: 'Health', max: 100 },
+  { id: 'attack', name: 'Attack', max: 100 },
+  { id: 'defence', name: 'Defence', max: 100 },
+  { id: 'speed', name: 'Speed', max: 100 },
+  { id: 'accuracy', name: 'Accuracy', max: 100 },
+  { id: 'resistance', name: 'Resistance', max: 100 },
+  { id: 'energy', name: 'Energy', max: 6 },
+]);
+
+/**
+ * Every creature at the same evolution stage shares one attribute total (energy aside),
+ * so a Common is worth training as much as a Mythic. See docs/CREATURE_DATABASE.md.
+ */
+export const ATTRIBUTE_BUDGET = Object.freeze({ canEvolve: 300, fullyGrown: 360 });

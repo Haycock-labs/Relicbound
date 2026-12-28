@@ -1,0 +1,113 @@
+/* App shell. Portrait puts the line of stops along the bottom, landscape and desktop down the left side. */
+.app { position: fixed; inset: 0; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); isolation: isolate; }
+
+.screen {
+  grid-area: 1 / 1;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink-600) transparent;
+  --pad-left: max(var(--gutter), var(--safe-left));
+  --pad-right: max(var(--gutter), var(--safe-right));
+  --pad-top: calc(var(--safe-top) + var(--s4));
+  --pad-bottom: calc(var(--safe-bottom) + var(--s6));
+}
+body[data-nav="true"] .screen { --pad-bottom: var(--s6); }
+
+/* Backdrop scenes */
+.backdrop { position: absolute; inset: 0; z-index: -1; background: var(--ink-900) center bottom / cover no-repeat; }
+.backdrop[data-scene="plain"] {
+  background: radial-gradient(120% 60% at 85% -10%, rgb(61 139 255 / .13), transparent 70%),
+    radial-gradient(90% 50% at -10% 105%, rgb(63 224 165 / .1), transparent 70%), var(--ink-900);
+}
+.backdrop[data-scene="city"] { background-image: url("../assets/backgrounds/city.svg"); }
+.backdrop[data-scene="sanctuary"] { background-image: url("../assets/backgrounds/sanctuary.svg"); }
+.backdrop[data-scene="battle"] { background-image: url("../assets/backgrounds/battle.svg"); }
+html[data-ambience="off"] .backdrop[data-scene="plain"] { background: var(--ink-900); }
+
+/* Navigation line */
+.nav {
+  grid-area: 2 / 1;
+  background: var(--ink-950);
+  border-top: 1px solid var(--hairline);
+  padding: 0 max(var(--s2), var(--safe-right)) var(--safe-bottom) max(var(--s2), var(--safe-left));
+}
+.nav__line { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); max-width: 620px; margin: auto; }
+.nav__line::before, .nav__line::after {
+  content: ""; position: absolute; top: 24px; left: 8.333%; right: 8.333%; height: 3px; border-radius: 2px;
+}
+.nav__line::before { background: var(--ink-700); }
+.nav__line::after {
+  background: linear-gradient(90deg, var(--blue), var(--jade));
+  right: auto; width: calc(var(--stop) * 16.667%);
+  transition: width var(--medium) var(--ease), height var(--medium) var(--ease);
+}
+.nav__line li { z-index: 1; }
+.nav__stop {
+  display: grid; justify-items: center; gap: 1px; min-height: var(--nav-size); padding-top: 5px;
+  color: var(--text-faint); text-decoration: none;
+}
+.nav__node {
+  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+  background: var(--ink-950); border: 2px solid var(--ink-600);
+  transition: border-color var(--fast), color var(--fast), background var(--fast);
+}
+.nav__node .icon { width: 21px; height: 21px; }
+.nav__label { font-size: .7rem; font-weight: 500; line-height: 1.3; white-space: nowrap; }
+.nav__stop[aria-current] { color: var(--text); }
+.nav__stop[aria-current] .nav__node { background: var(--jade); border-color: var(--jade); color: var(--ink-950); box-shadow: 0 0 0 4px var(--ink-950), 0 0 0 5px rgb(63 224 165 / .5); }
+
+/* Pages */
+.page {
+  display: grid; align-content: start; gap: var(--s5);
+  width: 100%; max-width: 1120px; margin-inline: auto;
+  padding: var(--pad-top) var(--pad-right) var(--pad-bottom) var(--pad-left);
+}
+.page > *, .page__side > * { min-width: 0; }
+.page--narrow { max-width: 620px; }
+.page__side { display: grid; align-content: start; gap: var(--s5); }
+
+.scene-stage { display: grid; place-items: end center; height: min(44vh, 400px); height: min(44dvh, 400px); }
+.scene-stage .art { width: auto; height: min(34dvh, 310px); }
+.panel { background: rgb(8 13 24 / .97); border: 1px solid var(--hairline); border-radius: var(--radius-lg); padding: var(--s5) var(--s4); }
+
+.screen-header { display: flex; align-items: center; gap: var(--s3); }
+.screen-header__text { flex: 1; min-width: 0; }
+.screen-header h1 { overflow-wrap: anywhere; }
+.screen-header p { margin-top: var(--s1); color: var(--text-soft); font-size: var(--text-sm); max-width: 44ch; }
+
+/* Side rail: phones held sideways, and any wide window */
+@media (orientation: landscape) and (max-height: 560px), (min-width: 900px) {
+  .app { grid-template: minmax(0, 1fr) / auto minmax(0, 1fr); }
+  .screen { grid-area: 1 / 2; }
+  .screen { --pad-bottom: calc(var(--safe-bottom) + var(--s5)); }
+  body[data-nav="true"] .screen { --pad-left: var(--s5); --pad-bottom: calc(var(--safe-bottom) + var(--s5)); }
+  .nav {
+    grid-area: 1 / 1; display: grid; align-items: center; overflow: hidden auto;
+    border: 0; border-right: 1px solid var(--hairline);
+    padding: var(--safe-top) var(--s2) var(--safe-bottom) max(var(--s2), var(--safe-left));
+  }
+  .nav__line { grid-template: repeat(6, minmax(0, 1fr)) / 76px; height: min(100%, 540px); min-height: 330px; margin: auto; }
+  .nav__stop { min-height: 0; height: 100%; align-content: center; padding: 0; }
+  .nav__line::before, .nav__line::after { left: 50%; top: 8.333%; width: 3px; margin-left: -1.5px; height: 83.333%; right: auto; }
+  .nav__line::after { height: calc(var(--stop) * 16.667%); width: 3px; background: linear-gradient(var(--blue), var(--jade)); }
+  .nav__label { background: var(--ink-950); }
+
+  .page--split, .page--scene { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: var(--s6); }
+  .page--split > .screen-header, .page--scene > .screen-header { grid-column: 1 / -1; }
+  .page--scene .panel { align-self: start; }
+  .backdrop:is([data-scene="sanctuary"], [data-scene="battle"]) { right: 36%; }
+  .backdrop:is([data-scene="sanctuary"], [data-scene="battle"])::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 62%, var(--ink-950)); }
+  .page--scene .scene-stage { position: sticky; top: var(--s4); height: 62dvh; }
+  .page--scene .scene-stage .art { height: min(50dvh, 460px); }
+}
+@media (min-width: 900px) and (min-height: 561px) {
+  .screen { --gutter: 2.5rem; --pad-top: calc(var(--safe-top) + var(--s6)); }
+  .nav__line { grid-template-columns: 92px; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .nav__node { width: 34px; height: 34px; }
+  .nav__node .icon { width: 18px; height: 18px; }
+  .nav__label { font-size: .68rem; }
+}
