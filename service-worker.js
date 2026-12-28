@@ -6,7 +6,7 @@
  * A test fails if they are out of date.
  */
 /* precache:start */
-const REVISION = 'ad044274dc2f';
+const REVISION = 'f27ca4463767';
 const FILES = [
   'assets/backgrounds/battle.svg',
   'assets/backgrounds/city.svg',
@@ -64,6 +64,7 @@ const FILES = [
   'css/tokens.css',
   'index.html',
   'js/app.js',
+  'js/components/battle-card.js',
   'js/components/creature-card.js',
   'js/components/creature-parts.js',
   'js/components/icons.js',
@@ -73,6 +74,7 @@ const FILES = [
   'js/components/toast.js',
   'js/config.js',
   'js/data/abilities.js',
+  'js/data/charms.js',
   'js/data/creatures.js',
   'js/data/creatures/cute.js',
   'js/data/creatures/starters.js',
@@ -85,8 +87,8 @@ const FILES = [
   'js/save/adapters.js',
   'js/save/migrations.js',
   'js/save/schema.js',
+  'js/screens/battle-deck.js',
   'js/screens/battle-fight.js',
-  'js/screens/battle-team.js',
   'js/screens/battle.js',
   'js/screens/collection.js',
   'js/screens/compare.js',
@@ -102,7 +104,6 @@ const FILES = [
   'js/storage.js',
   'js/systems/battle-rules.js',
   'js/systems/battle/engine.js',
-  'js/systems/battle/grid.js',
   'js/systems/battle/opponent.js',
   'js/systems/battle/roster.js',
   'js/systems/cloud-sync.js',

@@ -1,316 +1,358 @@
 /**
- * The battle engine: turns, movement, moves, swaps and winning. docs/BATTLE_SYSTEM.md has the rules.
+ * The card battle engine. docs/BATTLE_SYSTEM.md has the rules.
  *
- * It never touches the page, the clock or chance. A battle is a plain object, and the same actions
- * always give the same result, so it can be tested, replayed and later checked by a server.
+ * It never touches the page or the clock. Shuffling comes from a seed, so the same seed and the same
+ * actions always give the same battle. It can be tested, replayed and later checked by a server.
  *
- * act(battle, action) returns { battle, events }. The battle passed in is never changed. Actions:
- *   { type: 'move', tile }             once a turn, before anything else
- *   { type: 'use', slot, tile }        slot is basic or active, tile is where it is aimed
- *   { type: 'guard' }                  the next hits do less
- *   { type: 'swap', unitId }           a reserve takes this creature's place
- *   { type: 'wait' }                   end the turn
- * Everything except a move ends the turn.
+ * act(battle, action) returns { battle, events } and never changes the battle passed in. Actions:
+ *   { type: 'play', cardId, targetId }     play a card from the hand. Only some charms need a target
+ *   { type: 'special', cardId, targetId }  use a creature's special move, which tires it
+ *   { type: 'attack', attackerIds }        once a turn. The other side then answers with a block
+ *   { type: 'block', blocks }              { attackerId: blockerId }, from the side under attack
+ *   { type: 'end' }                        end the turn
  */
 import { getAbility } from '../../data/abilities.js';
+import { getCharm } from '../../data/charms.js';
 import { getCreature } from '../../data/creatures.js';
-import { attackPower, damageDealt, ENERGY_PER_TURN, isAttack, MAX_HEALTH, MIN_DAMAGE } from '../battle-rules.js';
-import { columnOf, distance, GRID_SIZE, isTile, neighbours, reachable, rowOf, toTile, TILE_COUNT } from './grid.js';
+import { attackPower, damageDealt, isAttack, MAX_HEALTH } from '../battle-rules.js';
 
 export const PLAYER = 0;
 export const OPPONENT = 1;
-export const FIELD_SIZE = 3;
-export const RESERVE_SIZE = 2;
-export const TEAM_SIZE = FIELD_SIZE + RESERVE_SIZE;
-export const GUARD_REDUCTION = 2;
-/** After this many rounds the side with more health left wins, so no battle can go on for ever. */
-export const ROUND_LIMIT = 30;
-const FAST_SPEED = 7;
-/** Where the first three stand, by column. */
-const START_COLUMNS = [1, 2, 3];
+export const KEEPER_HEALTH = 20;
+/** A Keeper takes hits as a creature with this defence would. */
+export const KEEPER_DEFENCE = 6;
+export const TABLE_SIZE = 5;
+export const HAND_LIMIT = 8;
+export const OPENING_HAND = 5;
+export const FIRST_ENERGY = 3;
+export const MAX_ENERGY = 8;
+/** Lost at the start of each turn once the deck has run out, so every battle ends. */
+export const EMPTY_DECK_LOSS = 2;
+/** Creatures this fast can attack on the turn they arrive. */
+export const SWIFT_SPEED = 8;
 
-const homeRow = (side) => (side === PLAYER ? GRID_SIZE - 1 : 0);
-const attributesOf = (unit) => getCreature(unit.creatureId).attributes;
-const has = (unit, status) => unit.statuses[status] > 0;
+const attributesOf = ({ id }) => getCreature(id).attributes;
+export const isSwift = (creature) => creature.attributes.speed >= SWIFT_SPEED;
+export const basicOf = ({ id }) => getAbility(getCreature(id).abilities[0]);
+export const specialOf = ({ id }) => getAbility(getCreature(id).abilities[1]);
 
-/** Steps a creature may take in a turn: two, or three if it is fast or has to get close to attack. */
-export const stepsFor = (creature) =>
-  (creature.attributes.speed >= FAST_SPEED || getAbility(creature.abilities[0]).range === 1 ? 3 : 2);
-export const moveOf = (unit, slot) => getAbility(getCreature(unit.creatureId).abilities[slot === 'basic' ? 0 : 1]);
-export const getUnit = (battle, id) => battle.units.find((unit) => unit.id === id) ?? null;
-export const activeUnit = (battle) => getUnit(battle, battle.activeId);
-export const onField = (battle, side = null) =>
-  battle.units.filter((unit) => unit.place === 'field' && (side === null || unit.side === side));
-export const reserves = (battle, side) => battle.units.filter((unit) => unit.place === 'reserve' && unit.side === side);
-export const unitAt = (battle, tile) => battle.units.find((unit) => unit.place === 'field' && unit.tile === tile) ?? null;
+/** What a creature costs to play, from what it brings to the table. */
+export function creatureCost(creature) {
+  const { attack, defence } = creature.attributes;
+  const [basic, special] = creature.abilities.map(getAbility);
+  const reachesMany = ['area', 'enemies'].includes(special.target);
+  const strength = attack + defence + 2 * attackPower(basic) + (isSwift(creature) ? 1 : 0) + (reachesMany ? 2 : 0);
+  return Math.min(5, Math.max(2, Math.round((strength - 7) / 3)));
+}
+export const costOf = (card) => (card.kind === 'charm' ? getCharm(card.id).cost : creatureCost(getCreature(card.id)));
 
-const copyUnit = (unit) => ({ ...unit, statuses: { ...unit.statuses } });
-const copyBattle = (battle) => ({ ...battle, units: battle.units.map(copyUnit), queue: [...battle.queue] });
-const blockedTiles = (battle) => new Set([...battle.obstacles, ...onField(battle).map(({ tile }) => tile)]);
+const copyCard = (card) => (card.statuses ? { ...card, statuses: { ...card.statuses } } : card);
+const copyBattle = (battle) => ({
+  ...battle,
+  attackerIds: [...battle.attackerIds],
+  keepers: battle.keepers.map((keeper) => ({ ...keeper, deck: [...keeper.deck], hand: [...keeper.hand], table: keeper.table.map(copyCard) })),
+});
 
-/* Setting up and passing turns. These change the battle they are given, which is always a copy. */
+export const findOnTable = (battle, cardId) => battle.keepers.flatMap(({ table }) => table).find((card) => card.cardId === cardId) ?? null;
+const has = (card, status) => card.statuses[status] > 0;
 
-/** @param {{ teams: string[][], obstacles?: number[] }} options  creature ids for the player, then the opponent */
-export function createBattle({ teams, obstacles = [] }) {
-  for (const team of teams) {
-    if (team.length < 1 || team.length > TEAM_SIZE || !team.every(getCreature)) throw new Error('A team needs one to five known creatures');
+/* Setting up. */
+
+function shuffle(cards, seed) {
+  let state = seed | 0;
+  const random = () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
+    mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
+    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
+  };
+  const shuffled = [...cards];
+  for (let i = shuffled.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
-  const units = teams.flatMap((team, side) => team.map((creatureId, index) => ({
-    id: `${side}-${index}`, side, creatureId,
-    place: index < FIELD_SIZE ? 'field' : 'reserve',
-    tile: index < FIELD_SIZE ? toTile(homeRow(side), START_COLUMNS[index]) : null,
-    health: MAX_HEALTH, shield: 0, energy: 0, guarding: false, statuses: {},
-  })));
-  const starts = new Set(units.map(({ tile }) => tile));
-  if (!obstacles.every((tile) => isTile(tile) && !starts.has(tile))) throw new Error('An obstacle is out of place');
-  const battle = { units, obstacles: [...obstacles], round: 0, queue: [], activeId: null, moved: false, winner: null, over: false };
+  return shuffled;
+}
+
+/**
+ * @param {{ decks: { kind: string, id: string }[][], seed: number, first?: number }} options
+ *   the player's cards, then the opponent's
+ */
+export function createBattle({ decks, seed, first = PLAYER }) {
+  const known = (card) => (card.kind === 'charm' ? getCharm(card.id) : getCreature(card.id));
+  if (!decks.every((deck) => deck.length > OPENING_HAND && deck.every(known))) throw new Error('A deck is too small or holds an unknown card');
+  const keepers = decks.map((deck, side) => {
+    const cards = shuffle(deck.map((card, index) => ({ kind: card.kind, id: card.id, cardId: `${side}-${index}`, side })), seed * 2 + side);
+    // Whoever goes second starts with two more cards.
+    const size = OPENING_HAND + (side === first ? 0 : 2);
+    return { health: KEEPER_HEALTH, energy: 0, energyLimit: FIRST_ENERGY - 1, hand: cards.slice(0, size), deck: cards.slice(size), table: [] };
+  });
+  const battle = { keepers, turn: 0, active: 1 - first, phase: 'main', attacked: false, attackerIds: [], over: false, winner: null };
   const events = [];
-  nextTurn(battle, events);
+  startTurn(battle, events);
   return { battle, events };
 }
 
-/** `after` is how the creature looks once the event has happened, so a screen can draw each step in turn. */
-const report = (events, type, unit, details = {}) => events.push({ type, unitId: unit.id, after: copyUnit(unit), ...details });
+/* Changes, always made to a copy. Each event carries what a screen needs to show it. */
 
-function turnOrder(battle) {
-  // Equal speeds take it in turns to go first, by round.
-  const leader = battle.round % 2 ? PLAYER : OPPONENT;
-  const speed = (unit) => (has(unit, 'slowed') ? 0 : attributesOf(unit).speed);
-  return onField(battle).sort((a, b) => speed(b) - speed(a) || (a.side === leader ? 0 : 1) - (b.side === leader ? 0 : 1)).map(({ id }) => id);
-}
-
-function finish(battle, events, winner) {
-  Object.assign(battle, { winner, over: true, queue: [], activeId: null });
-  events.push({ type: 'over', winner });
-}
-
-function checkWinner(battle, events) {
+function checkOver(battle, events) {
   if (battle.over) return true;
-  const standing = [PLAYER, OPPONENT].filter((side) => battle.units.some((unit) => unit.side === side && unit.place !== 'fallen'));
-  if (standing.length === 1) finish(battle, events, standing[0]);
-  return battle.over;
+  const down = [PLAYER, OPPONENT].filter((side) => battle.keepers[side].health <= 0);
+  if (!down.length) return false;
+  Object.assign(battle, { over: true, winner: down.length === 2 ? null : 1 - down[0], phase: 'over' });
+  events.push({ type: 'over', winner: battle.winner });
+  return true;
 }
 
-function finishOnHealth(battle, events) {
-  const total = (side) => battle.units.reduce((sum, unit) => sum + (unit.side === side ? unit.health : 0), 0);
-  const lead = total(PLAYER) - total(OPPONENT);
-  finish(battle, events, lead === 0 ? null : lead > 0 ? PLAYER : OPPONENT);
+function draw(battle, events, side) {
+  const keeper = battle.keepers[side];
+  const card = keeper.deck.shift();
+  if (!card) {
+    wound(battle, events, side, EMPTY_DECK_LOSS, 'empty');
+  } else if (keeper.hand.length >= HAND_LIMIT) {
+    events.push({ type: 'discard', side, card });
+  } else {
+    keeper.hand.push(card);
+    events.push({ type: 'draw', side, card });
+  }
 }
 
-function nextTurn(battle, events) {
-  while (!battle.over) {
-    if (!battle.queue.length) {
-      if (battle.round >= ROUND_LIMIT) { finishOnHealth(battle, events); return; }
-      battle.round += 1;
-      battle.queue = turnOrder(battle);
-      events.push({ type: 'round', round: battle.round });
+function wound(battle, events, side, amount, cause) {
+  const keeper = battle.keepers[side];
+  keeper.health = Math.max(0, keeper.health - amount);
+  events.push({ type: 'wound', side, amount, cause, health: keeper.health });
+}
+
+function hurt(battle, events, card, amount, { cause = 'hit', by = null } = {}) {
+  const blocked = cause === 'burn' ? 0 : Math.min(card.shield, amount);
+  card.shield -= blocked;
+  card.health = Math.max(0, card.health - (amount - blocked));
+  events.push({ type: 'hurt', cardId: card.cardId, by, amount: amount - blocked, blocked, cause, after: copyCard(card) });
+}
+
+/** Clears away every creature with no health left. Called once all of an action's damage is done. */
+function clearFallen(battle, events) {
+  for (const keeper of battle.keepers) {
+    for (const card of keeper.table.filter(({ health }) => health <= 0)) events.push({ type: 'fall', cardId: card.cardId, after: copyCard(card) });
+    keeper.table = keeper.table.filter(({ health }) => health > 0);
+  }
+}
+
+function startTurn(battle, events) {
+  battle.turn += 1;
+  Object.assign(battle, { active: 1 - battle.active, phase: 'main', attacked: false, attackerIds: [] });
+  const side = battle.active;
+  const keeper = battle.keepers[side];
+  keeper.energyLimit = Math.min(MAX_ENERGY, keeper.energyLimit + 1);
+  keeper.energy = keeper.energyLimit;
+  events.push({ type: 'turn', side, turn: battle.turn });
+  for (const card of keeper.table) {
+    Object.assign(card, { tired: false, fresh: false });
+    if (has(card, 'burning')) hurt(battle, events, card, 1, { cause: 'burn' });
+  }
+  clearFallen(battle, events);
+  if (battle.turn > 1) draw(battle, events, side);
+  checkOver(battle, events);
+}
+
+function heal(events, card, power) {
+  const amount = Math.min(power, MAX_HEALTH - card.health);
+  if (amount <= 0) return;
+  card.health += amount;
+  events.push({ type: 'heal', cardId: card.cardId, amount, after: copyCard(card) });
+}
+
+function shield(events, card, power) {
+  if (power <= card.shield) return;
+  card.shield = power;
+  events.push({ type: 'shield', cardId: card.cardId, amount: power, after: copyCard(card) });
+}
+
+/* What is allowed. */
+
+/** Damage one creature's move does to another, or to a Keeper when `target` is null, before any shield. */
+export const hitFor = (user, target, ability = basicOf(user)) => damageDealt({
+  power: attackPower(ability), attack: attributesOf(user).attack, defence: target ? attributesOf(target).defence : KEEPER_DEFENCE, dazzled: has(user, 'dazzled'),
+});
+
+export const canAttack = (battle, card) => battle.phase === 'main' && !battle.attacked && card.side === battle.active && !card.tired
+  && !has(card, 'rooted') && (!card.fresh || isSwift(getCreature(card.id)));
+export const canBlock = (card) => !card.tired && !has(card, 'slowed');
+
+const inMain = (battle) => !battle.over && battle.phase === 'main';
+const canBeHealed = (card, power) => power > 0 && card.health < MAX_HEALTH;
+
+/** Creatures a card or special can be aimed at. Those that need no choice list what they would reach. */
+export function targetsFor(battle, card) {
+  const mine = battle.keepers[card.side].table;
+  const theirs = battle.keepers[1 - card.side].table;
+  if (card.kind === 'charm') {
+    const { target, effects } = getCharm(card.id);
+    if (target === 'foe' || target === 'foes') return theirs;
+    if (target === 'friend' || target === 'friends') {
+      return mine.filter((friend) => (effects.ready ? friend.tired || (friend.fresh && !isSwift(getCreature(friend.id)))
+        : canBeHealed(friend, effects.heal ?? 0) || (effects.shield ?? 0) > friend.shield));
     }
-    const unit = getUnit(battle, battle.queue.shift());
-    if (unit.place !== 'field') continue;
-    Object.assign(battle, { activeId: unit.id, moved: false });
-    unit.guarding = false;
-    if (has(unit, 'burning')) {
-      hurt(battle, events, unit, 1, 'burn');
-      if (checkWinner(battle, events)) return;
-      if (unit.place !== 'field') continue;
-    }
-    unit.energy = Math.min(attributesOf(unit).energy, unit.energy + ENERGY_PER_TURN);
-    report(events, 'turn', unit);
+    return [];
+  }
+  const ability = specialOf(card);
+  if (isAttack(ability)) return theirs;
+  const power = (type) => ability.effects.find((effect) => effect.type === type)?.power ?? 0;
+  const useful = mine.filter((friend) => canBeHealed(friend, power('heal')) || power('shield') > friend.shield);
+  return ability.target === 'self' ? useful.filter(({ cardId }) => cardId === card.cardId) : useful;
+}
+
+const CHOOSES = { charm: ['foe', 'friend'], creature: ['enemy', 'ally', 'area'] };
+/** Whether the player must pick a target for this charm or special. */
+export const needsTarget = (card) => CHOOSES[card.kind].includes(card.kind === 'charm' ? getCharm(card.id).target : specialOf(card).target);
+
+/** Why a card in the hand cannot be played now, or null. */
+export function playBlocked(battle, card) {
+  const keeper = battle.keepers[card.side];
+  if (!inMain(battle) || battle.active !== card.side) return 'turn';
+  if (costOf(card) > keeper.energy) return 'energy';
+  if (card.kind === 'creature') return keeper.table.length >= TABLE_SIZE ? 'full' : null;
+  return ['self', 'keeper'].includes(getCharm(card.id).target) || targetsFor(battle, card).length ? null : 'target';
+}
+
+/** Why a creature on the table cannot use its special move now, or null. */
+export function specialBlocked(battle, card) {
+  if (!inMain(battle) || battle.active !== card.side) return 'turn';
+  if (card.tired) return 'tired';
+  if (card.fresh && !isSwift(getCreature(card.id))) return 'fresh';
+  if (has(card, 'silenced')) return 'silenced';
+  if (specialOf(card).energy > battle.keepers[card.side].energy) return 'energy';
+  return targetsFor(battle, card).length ? null : 'target';
+}
+
+/** Everyone a move reaches. An area is the chosen creature and those on either side of it. */
+function reached(battle, side, kind, targetId) {
+  const rows = { friends: battle.keepers[side].table, foes: battle.keepers[1 - side].table };
+  if (['foes', 'enemies'].includes(kind)) return [...rows.foes];
+  if (['friends', 'allies'].includes(kind)) return [...rows.friends];
+  const row = ['foe', 'enemy', 'area'].includes(kind) ? rows.foes : rows.friends;
+  const index = row.findIndex(({ cardId }) => cardId === targetId);
+  return kind === 'area' ? row.slice(Math.max(0, index - 1), index + 2) : row.slice(index, index + 1);
+}
+
+/* Carrying things out. */
+
+function playCard(battle, events, card, targetId) {
+  const side = card.side;
+  const keeper = battle.keepers[side];
+  keeper.hand = keeper.hand.filter(({ cardId }) => cardId !== card.cardId);
+  keeper.energy -= costOf(card);
+  if (card.kind === 'creature') {
+    const arrived = { ...card, health: MAX_HEALTH, shield: 0, statuses: {}, tired: false, fresh: true };
+    keeper.table.push(arrived);
+    events.push({ type: 'arrive', side, cardId: card.cardId, after: copyCard(arrived) });
     return;
   }
-}
-
-function endTurn(battle, events, unit) {
-  for (const id of Object.keys(unit.statuses)) if ((unit.statuses[id] -= 1) <= 0) delete unit.statuses[id];
-  report(events, 'ended', unit);
-  if (!checkWinner(battle, events)) nextTurn(battle, events);
-}
-
-/** A reserve steps in as near as it can to the middle of its own side. It acts from the next round. */
-function sendReserve(battle, events, side) {
-  const [reserve] = reserves(battle, side);
-  if (!reserve) return;
-  const blocked = blockedTiles(battle);
-  const away = (tile) => Math.abs(rowOf(tile) - homeRow(side)) * GRID_SIZE + Math.abs(columnOf(tile) - 2);
-  const [tile] = Array.from({ length: TILE_COUNT }, (_, i) => i).filter((i) => !blocked.has(i)).sort((a, b) => away(a) - away(b));
-  Object.assign(reserve, { place: 'field', tile });
-  report(events, 'enter', reserve);
-}
-
-function hurt(battle, events, unit, amount, cause) {
-  const blocked = cause === 'burn' ? 0 : Math.min(unit.shield, amount);
-  unit.shield -= blocked;
-  unit.health = Math.max(0, unit.health - (amount - blocked));
-  report(events, 'hurt', unit, { amount: amount - blocked, blocked, cause });
-  if (unit.health > 0) return;
-  Object.assign(unit, { place: 'fallen', tile: null, shield: 0, statuses: {}, guarding: false });
-  report(events, 'fall', unit);
-  sendReserve(battle, events, unit.side);
-}
-
-/* What the acting creature may do. */
-
-/** @returns {Map<number, number>} tiles it can walk to, with the steps each one takes */
-export function walkableTiles(battle) {
-  const unit = activeUnit(battle);
-  if (!unit || battle.moved || has(unit, 'rooted')) return new Map();
-  return reachable(unit.tile, stepsFor(getCreature(unit.creatureId)), blockedTiles(battle));
-}
-
-/** Why a move cannot be used at all right now, or null. */
-export function moveBlocked(unit, slot) {
-  if (slot === 'basic') return null;
-  if (has(unit, 'silenced')) return 'silenced';
-  return unit.energy < moveOf(unit, slot).energy ? 'energy' : null;
-}
-
-const areaTiles = (tile) => new Set([tile, ...neighbours(tile)]);
-const powerOf = (ability, type) => ability.effects.find((effect) => effect.type === type)?.power ?? 0;
-/** Healing someone who is well, or shielding someone already shielded as much, would do nothing. */
-const wouldHelp = (unit, ability) => (powerOf(ability, 'heal') > 0 && unit.health < MAX_HEALTH) || powerOf(ability, 'shield') > unit.shield;
-
-/** Everyone a move reaches when aimed at `tile`. */
-export function unitsHit(battle, unit, ability, tile) {
-  const foes = onField(battle, 1 - unit.side);
-  const friends = onField(battle, unit.side);
-  switch (ability.target) {
-    case 'enemy': return foes.filter((foe) => foe.tile === tile);
-    case 'area': { const area = areaTiles(tile); return foes.filter((foe) => area.has(foe.tile)); }
-    case 'enemies': return foes;
-    case 'allies': return friends;
-    default: return friends.filter((friend) => friend.tile === tile);
+  const { target, effects } = getCharm(card.id);
+  const hit = ['self', 'keeper'].includes(target) ? [] : reached(battle, side, target, targetId);
+  events.push({ type: 'charm', side, card, targetIds: hit.map(({ cardId }) => cardId) });
+  for (const other of hit) {
+    if (effects.damage) hurt(battle, events, other, effects.damage);
+    if (effects.heal) heal(events, other, effects.heal);
+    if (effects.shield) shield(events, other, effects.shield);
+    if (effects.ready) {
+      Object.assign(other, { tired: false, fresh: false });
+      events.push({ type: 'ready', cardId: other.cardId, after: copyCard(other) });
+    }
   }
+  if (effects.wound) wound(battle, events, 1 - side, effects.wound, 'charm');
+  for (let i = 0; i < (effects.draw ?? 0); i += 1) draw(battle, events, side);
 }
 
-/** Tiles a move can be aimed at. Moves that reach a whole side are aimed at the creature using them. */
-export function targetTiles(battle, slot) {
-  const unit = activeUnit(battle);
-  if (!unit || moveBlocked(unit, slot)) return [];
-  const ability = moveOf(unit, slot);
-  const useful = (tile) => {
-    const hit = unitsHit(battle, unit, ability, tile);
-    return isAttack(ability) ? hit.length > 0 : hit.some((friend) => wouldHelp(friend, ability));
-  };
-  if (['self', 'allies', 'enemies'].includes(ability.target)) return useful(unit.tile) ? [unit.tile] : [];
-  return Array.from({ length: TILE_COUNT }, (_, tile) => tile).filter((tile) => distance(unit.tile, tile) <= ability.range && useful(tile));
-}
-
-/* Carrying out moves. */
-
-/** Runs towards the target through free tiles and stops at the nearest one it can reach. */
-function stepTowards(battle, events, unit, tile, steps) {
-  if (has(unit, 'rooted')) return;
-  const options = [...reachable(unit.tile, steps, blockedTiles(battle))];
-  const [best] = options.sort((a, b) => distance(a[0], tile) - distance(b[0], tile) || a[1] - b[1] || a[0] - b[0]);
-  if (!best || distance(best[0], tile) >= distance(unit.tile, tile)) return;
-  [unit.tile] = best;
-  report(events, 'move', unit);
-}
-
-/** Pushes straight away from the attacker, until an edge, an obstacle or another creature stops it. */
-function pushAway(battle, events, from, unit, tiles) {
-  const rows = rowOf(unit.tile) - rowOf(from);
-  const columns = columnOf(unit.tile) - columnOf(from);
-  const [rowStep, columnStep] = Math.abs(rows) >= Math.abs(columns) ? [Math.sign(rows), 0] : [0, Math.sign(columns)];
-  const blocked = blockedTiles(battle);
-  const start = unit.tile;
-  for (let i = 0; i < tiles; i += 1) {
-    const row = rowOf(unit.tile) + rowStep;
-    const column = columnOf(unit.tile) + columnStep;
-    if (row < 0 || row >= GRID_SIZE || column < 0 || column >= GRID_SIZE || blocked.has(toTile(row, column))) break;
-    unit.tile = toTile(row, column);
-  }
-  if (unit.tile !== start) report(events, 'move', unit, { pushed: true });
-}
-
-/** Damage one creature's attack does to another, before any shield. */
-export function hitFor(user, target, ability) {
-  const dealt = damageDealt({
-    power: attackPower(ability), attack: attributesOf(user).attack, defence: attributesOf(target).defence, dazzled: has(user, 'dazzled'),
-  });
-  return target.guarding ? Math.max(MIN_DAMAGE, dealt - GUARD_REDUCTION) : dealt;
-}
-
-function useMove(battle, events, unit, slot, tile) {
-  const ability = moveOf(unit, slot);
-  const targets = unitsHit(battle, unit, ability, tile);
-  const attacking = isAttack(ability);
-  unit.energy -= ability.energy;
-  report(events, 'use', unit, { abilityId: ability.id, targetIds: targets.map(({ id }) => id), tile });
-  const standing = (target) => target.place === 'field';
+function useSpecial(battle, events, user, targetId) {
+  const ability = specialOf(user);
+  battle.keepers[user.side].energy -= ability.energy;
+  user.tired = true;
+  const hit = reached(battle, user.side, ability.target, ability.target === 'self' ? user.cardId : targetId);
+  events.push({ type: 'special', cardId: user.cardId, abilityId: ability.id, targetIds: hit.map(({ cardId }) => cardId), after: copyCard(user) });
   for (const effect of ability.effects) {
-    if (effect.type === 'step') { stepTowards(battle, events, unit, tile, effect.tiles); continue; }
-    // An attack that also heals gives the health to the attacker.
-    for (const target of attacking && effect.type === 'heal' ? [unit] : targets.filter(standing)) {
-      if (effect.type === 'damage') hurt(battle, events, target, hitFor(unit, target, ability), 'attack');
-      else if (effect.type === 'heal') {
-        const amount = Math.min(effect.power, MAX_HEALTH - target.health);
-        target.health += amount;
-        if (amount) report(events, 'heal', target, { amount });
-      } else if (effect.type === 'shield') {
-        if (effect.power <= target.shield) continue;
-        target.shield = effect.power;
-        report(events, 'shield', target, { amount: effect.power });
+    // An attack that also heals gives the health to its user.
+    const targets = isAttack(ability) && effect.type === 'heal' ? [user] : hit.filter(({ health }) => health > 0);
+    for (const target of targets) {
+      if (effect.type === 'damage') hurt(battle, events, target, hitFor(user, target, ability), { by: user.cardId });
+      else if (effect.type === 'heal') heal(events, target, effect.power);
+      else if (effect.type === 'shield') shield(events, target, effect.power);
+      else if (effect.type === 'push' && !target.tired) {
+        target.tired = true;
+        events.push({ type: 'tire', cardId: target.cardId, after: copyCard(target) });
       } else if (effect.type === 'status') {
         target.statuses[effect.status] = Math.max(target.statuses[effect.status] ?? 0, effect.turns);
-        report(events, 'status', target, { status: effect.status });
-      } else if (effect.type === 'push') pushAway(battle, events, unit.tile, target, effect.tiles);
+        events.push({ type: 'status', cardId: target.cardId, status: effect.status, after: copyCard(target) });
+      }
     }
   }
 }
+
+/** Blocked creatures hit each other at the same moment. The rest hit the Keeper. */
+function resolveAttack(battle, events, blocks) {
+  for (const attackerId of battle.attackerIds) {
+    const attacker = findOnTable(battle, attackerId);
+    const blocker = blocks[attackerId] ? findOnTable(battle, blocks[attackerId]) : null;
+    events.push({ type: 'clash', cardId: attackerId, blockerId: blocker?.cardId ?? null, after: copyCard(attacker) });
+    if (blocker) {
+      const [given, taken] = [hitFor(attacker, blocker), hitFor(blocker, attacker)];
+      hurt(battle, events, blocker, given, { by: attackerId });
+      hurt(battle, events, attacker, taken, { by: blocker.cardId });
+    } else wound(battle, events, 1 - battle.active, hitFor(attacker, null), 'attack');
+  }
+  Object.assign(battle, { phase: 'main', attackerIds: [] });
+}
+
+const unique = (ids) => new Set(ids).size === ids.length;
 
 export function act(current, action) {
   if (current.over) throw new Error('The battle is over');
   const battle = copyBattle(current);
   const events = [];
-  const unit = activeUnit(battle);
-  switch (action.type) {
-    case 'move':
-      if (!walkableTiles(battle).has(action.tile)) throw new Error('It cannot move there');
-      unit.tile = action.tile;
-      battle.moved = true;
-      report(events, 'move', unit);
-      return { battle, events };
-    case 'use':
-      if (!['basic', 'active'].includes(action.slot) || !targetTiles(battle, action.slot).includes(action.tile)) throw new Error('It cannot do that');
-      useMove(battle, events, unit, action.slot, action.tile);
-      break;
-    case 'guard':
-      unit.guarding = true;
-      report(events, 'guard', unit);
-      break;
-    case 'swap': {
-      const reserve = reserves(battle, unit.side).find(({ id }) => id === action.unitId);
-      if (!reserve) throw new Error('That creature is not in reserve');
-      Object.assign(reserve, { place: 'field', tile: unit.tile });
-      Object.assign(unit, { place: 'reserve', tile: null });
-      report(events, 'leave', unit);
-      report(events, 'enter', reserve);
-      break;
-    }
-    case 'wait': break;
-    default: throw new Error(`Unknown action: ${action.type}`);
-  }
-  endTurn(battle, events, unit);
+  const keeper = battle.keepers[battle.active];
+  if ((action.type === 'block') !== (battle.phase === 'block')) throw new Error('It is not time for that');
+
+  if (action.type === 'play' || action.type === 'special') {
+    const card = (action.type === 'play' ? keeper.hand : keeper.table).find(({ cardId }) => cardId === action.cardId);
+    if (!card || (action.type === 'play' ? playBlocked : specialBlocked)(battle, card)) throw new Error('That cannot be used now');
+    if ((action.type === 'special' || card.kind === 'charm') && needsTarget(card) && !targetsFor(battle, card).some(({ cardId }) => cardId === action.targetId)) throw new Error('That cannot be aimed there');
+    (action.type === 'play' ? playCard : useSpecial)(battle, events, card, action.targetId);
+  } else if (action.type === 'attack') {
+    const attackers = action.attackerIds.map((id) => keeper.table.find(({ cardId }) => cardId === id));
+    if (!attackers.length || !unique(action.attackerIds) || !attackers.every((card) => card && canAttack(battle, card))) throw new Error('Those creatures cannot attack');
+    for (const card of attackers) card.tired = true;
+    Object.assign(battle, { attacked: true, attackerIds: [...action.attackerIds], phase: 'block' });
+    events.push({ type: 'attack', side: battle.active, attackerIds: battle.attackerIds });
+  } else if (action.type === 'block') {
+    const guards = battle.keepers[1 - battle.active].table;
+    const pairs = Object.entries(action.blocks);
+    const legal = pairs.every(([attackerId, blockerId]) => battle.attackerIds.includes(attackerId) && guards.some((card) => card.cardId === blockerId && canBlock(card)));
+    if (!legal || !unique(pairs.map(([, blockerId]) => blockerId))) throw new Error('Those creatures cannot block');
+    resolveAttack(battle, events, action.blocks);
+  } else if (action.type === 'end') {
+    for (const card of keeper.table) for (const id of Object.keys(card.statuses)) if ((card.statuses[id] -= 1) <= 0) delete card.statuses[id];
+    events.push({ type: 'end', side: battle.active });
+    startTurn(battle, events);
+  } else throw new Error(`Unknown action: ${action.type}`);
+
+  clearFallen(battle, events);
+  checkOver(battle, events);
   return { battle, events };
 }
 
 /**
- * What a move would do to each creature it reaches, worked out by carrying it out on a copy.
- * @returns {{ unitId: string, damage: number, heal: number, shield: number, falls: boolean }[]}
+ * What an action would do to each creature it reaches, worked out by carrying it out on a copy.
+ * @returns {Map<string, { damage: number, heal: number, shield: number, falls: boolean }>} by card id
  */
-export function forecast(current, slot, tile) {
-  const battle = copyBattle(current);
-  const events = [];
-  useMove(battle, events, activeUnit(battle), slot, tile);
+export function forecast(battle, action) {
   const results = new Map();
-  for (const { type, unitId, amount, blocked = 0 } of events) {
+  for (const { type, cardId, amount, blocked = 0 } of act(battle, action).events) {
     if (!['hurt', 'heal', 'shield', 'fall'].includes(type)) continue;
-    const result = results.get(unitId) ?? { unitId, damage: 0, heal: 0, shield: 0, falls: false };
+    const result = results.get(cardId) ?? { damage: 0, heal: 0, shield: 0, falls: false };
     if (type === 'hurt') result.damage += amount + blocked;
     else if (type === 'fall') result.falls = true;
     else result[type] += amount;
-    results.set(unitId, result);
+    results.set(cardId, result);
   }
-  return [...results.values()];
+  return results;
 }

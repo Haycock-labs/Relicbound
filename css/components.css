@@ -85,7 +85,7 @@ html[data-ambience="off"] .art--float { animation: none; }
 .ability:last-child { border-bottom: 1px solid var(--hairline); }
 .ability__icon { color: var(--el); }
 .ability div p { color: var(--text-soft); font-size: var(--text-sm); }
-.ability__facts { display: grid; align-content: start; justify-items: end; font-size: var(--text-xs); color: var(--text-faint); white-space: nowrap; }
+.ability__facts { display: grid; align-content: start; justify-items: end; font-size: var(--text-xs); color: var(--text-faint); max-width: 8.5rem; text-align: right; }
 .ability__facts span:first-child { color: var(--text-soft); }
 .ability__facts .ability__power { font-size: var(--text-sm); font-weight: 600; color: var(--text); }
 

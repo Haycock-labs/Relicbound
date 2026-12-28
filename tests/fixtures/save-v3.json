@@ -1,0 +1,61 @@
+{
+  "app": "relicbound",
+  "version": 3,
+  "revision": 4,
+  "createdAt": "2026-12-28T20:00:00.000Z",
+  "updatedAt": "2026-12-28T20:00:00.000Z",
+  "profile": {
+    "id": "1488ce0b-56b9-4996-a164-2c242b0a783b",
+    "name": "Recruit"
+  },
+  "starter": {
+    "creatureId": "cindrel",
+    "chosenAt": "2026-12-28T20:00:00.000Z"
+  },
+  "collection": {
+    "discovered": {
+      "mosskip": "2026-12-28T20:00:00.000Z",
+      "cindrel": "2026-12-28T20:00:00.000Z",
+      "noxling": "2026-12-28T20:00:00.000Z",
+      "potkin": "2026-12-28T20:00:00.000Z",
+      "cobblet": "2026-12-28T20:00:00.000Z",
+      "puddlemote": "2026-12-28T20:00:00.000Z"
+    },
+    "owned": [
+      {
+        "id": "6cf8f7f9-6f7b-419b-8948-dc5723a3621c",
+        "creatureId": "cindrel",
+        "level": 1,
+        "bond": 0,
+        "origin": "starter",
+        "obtainedAt": "2026-12-28T20:00:00.000Z"
+      }
+    ],
+    "companionId": "6cf8f7f9-6f7b-419b-8948-dc5723a3621c",
+    "favourites": []
+  },
+  "progression": {
+    "xp": 0,
+    "eveningsShared": 0,
+    "lastEvening": null
+  },
+  "battles": {
+    "team": [
+      "cindrel",
+      "mosskip",
+      "noxling"
+    ],
+    "fought": 1,
+    "won": 1,
+    "beaten": {
+      "wren-abara": "2026-12-28T20:00:00.000Z"
+    }
+  },
+  "settings": {
+    "motion": "system",
+    "textSize": "standard",
+    "ambience": "on",
+    "codexPreview": "off",
+    "battleSpeed": "fast"
+  }
+}

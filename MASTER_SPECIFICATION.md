@@ -60,7 +60,7 @@ RELICBOUND must not become:
 * A Pokémon clone.
 * A Digimon clone.
 * A generic fantasy RPG.
-* A simple card-battling game.
+* A copy of an existing card game. Battles are a card game with Relicbound's own rules (Luke, 28 December 2026).
 * An idle game where everything happens automatically.
 * A game dependent on expensive randomised purchases.
 * A game that requires GPS to access important content.
@@ -498,6 +498,8 @@ RELICBOUND uses turn-based tactical combat.
 Combat must reward planning, positioning, ability timing and team composition.
 
 Battles must not become simple button-mashing or automatic damage calculations.
+
+**Luke's decision, 28 December 2026: battles are a full card game.** Players build a deck, draw cards, spend energy, attack and block. This replaces the team format, the 5 × 5 battlefield and the turn system in 6.2 to 6.4, and the grid and movement items in Phase 4. `docs/BATTLE_SYSTEM.md` has the rules.
 
 ### 6.2 Team format
 

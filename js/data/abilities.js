@@ -5,23 +5,23 @@
  * slot      basic | active | passive. Each creature has one of each.
  *           An active that does damage is a second attack. The others heal or shield.
  * target    who can be chosen: enemy, ally (includes itself), self, enemies, allies, area
- * range     reach in tiles on the 5 x 5 grid
+ * range     how far it reached on the old grid. Card battles do not use it, or step
  * effects   list of { type: damage | heal | shield | status | push | step, ... }
  *           power is counted in health, and every creature has 10
- * energy    cost to use. A creature gains one energy each turn
+ * energy    cost to use, from the energy the Keeper has each turn
  * animation, vfx     names the 3D and effects layers will look up
  * upgrades  filled in by Phase 5
  */
 export const ABILITY_SLOTS = Object.freeze({ basic: 'Attack', active: 'Special', passive: 'Passive' });
 export const TARGETS = Object.freeze({
-  enemy: 'One enemy', ally: 'One ally', self: 'Itself', enemies: 'All enemies', allies: 'All allies', area: 'An area',
+  enemy: 'One enemy', ally: 'One ally', self: 'Itself', enemies: 'All enemies', allies: 'All allies', area: 'An enemy and those beside it',
 });
 export const STATUSES = Object.freeze({
   burning: 'Loses 1 health each turn.',
   dazzled: 'Its attacks do 1 less damage.',
-  rooted: 'Cannot move.',
+  rooted: 'Cannot attack.',
   silenced: 'Cannot use its special move.',
-  slowed: 'Acts later in the turn order.',
+  slowed: 'Cannot block.',
 });
 
 const damage = (power) => ({ type: 'damage', power });

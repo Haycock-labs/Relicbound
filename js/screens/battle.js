@@ -6,7 +6,7 @@ import { getCreature } from '../data/creatures.js';
 import { getDistrict } from '../data/districts.js';
 import { OPPONENTS } from '../data/opponents.js';
 import { SKILLS } from '../systems/battle/opponent.js';
-import { currentTeam, isBeaten, isOpen } from '../systems/battle/roster.js';
+import { currentDeck, isBeaten, isOpen } from '../systems/battle/roster.js';
 import { html } from '../utils/dom.js';
 import { currentBattle } from './battle-fight.js';
 
@@ -30,11 +30,11 @@ export const battleScreen = {
     const going = currentBattle();
     return html`<section class="page page--scene">
       ${screenHeader({ title: 'Battle', intro: 'Beat an opponent to meet the next one.' })}
-      <div class="lobby__team" aria-label="Your team">${currentTeam(save).slice(0, 3).map((id) => creatureArt(getCreature(id)))}</div>
+      <div class="lobby__team" aria-hidden="true">${currentDeck(save).slice(0, 3).map((id) => creatureArt(getCreature(id)))}</div>
       <div class="page__side panel">
         ${going ? html`<a class="button button--primary button--large" href="#/battle/fight">${icon('battle')}Return to ${going.name}</a>` : ''}
         <ol class="rivals">${OPPONENTS.map(opponentRow(save))}</ol>
-        <p class="hint">${save.battles.fought ? `${save.battles.won} won of ${save.battles.fought} fought. ` : ''}Every Relic you face is added to your Codex, win or lose.</p>
+        <p class="hint">${save.battles.fought ? `${save.battles.won} won of ${save.battles.fought} fought. ` : ''}Every Relic that comes to the table is added to your Codex, win or lose.</p>
       </div>
     </section>`;
   },

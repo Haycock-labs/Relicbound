@@ -1,216 +1,200 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
+import { CHARMS } from '../js/data/charms.js';
 import { CREATURES, getCreature } from '../js/data/creatures.js';
 import { getDistrict } from '../js/data/districts.js';
+import { ELEMENTS } from '../js/data/elements.js';
 import { OPPONENTS } from '../js/data/opponents.js';
 import { createSave, inspectSave, SAVE_VERSION } from '../js/save/schema.js';
 import { isDiscovered } from '../js/systems/collection.js';
 import {
-  act, activeUnit, createBattle, forecast, getUnit, onField, OPPONENT, PLAYER, reserves, ROUND_LIMIT, stepsFor, targetTiles, walkableTiles,
+  act, canAttack, canBlock, costOf, createBattle, creatureCost, findOnTable, FIRST_ENERGY, forecast, hitFor, KEEPER_HEALTH, MAX_ENERGY, OPENING_HAND, OPPONENT, PLAYER,
+  playBlocked, specialBlocked, TABLE_SIZE, targetsFor,
 } from '../js/systems/battle/engine.js';
-import { distance, neighbours, reachable, toTile } from '../js/systems/battle/grid.js';
-import { chooseTurn, SKILLS } from '../js/systems/battle/opponent.js';
-import { availableCreatures, currentTeam, isOpen, isOnLoan, recordBattle } from '../js/systems/battle/roster.js';
+import { chooseBlocks, SKILLS } from '../js/systems/battle/opponent.js';
+import { availableCreatures, buildDeck, canUse, currentDeck, DECK_CREATURES, isOnLoan, isOpen, recordBattle } from '../js/systems/battle/roster.js';
 import { NOW, saveWithStarter } from './helpers.mjs';
 
-const start = (mine, theirs, obstacles) => createBattle({ teams: [mine, theirs], obstacles }).battle;
-/** Puts a battle into an exact position: `changes` maps a unit id to new values, and `active` acts now. */
-function arrange(battle, active, changes = {}) {
-  const copy = structuredClone(battle);
-  for (const [id, values] of Object.entries(changes)) Object.assign(getUnit(copy, id), values);
-  return Object.assign(copy, { activeId: active, queue: [], moved: false });
-}
-const play = (battle, skills) => {
-  while (!battle.over) for (const action of chooseTurn(battle, skills[activeUnit(battle).side])) battle = act(battle, action).battle;
+const DECK = buildDeck(['mosskip', 'cindrel', 'noxling', 'puddlemote', 'wickmoth', 'cobblet', 'potkin', 'squabble']);
+const start = (options = {}) => createBattle({ decks: [DECK, DECK], seed: 5, first: PLAYER, ...options }).battle;
+let nextId = 0;
+const onTable = (id, side, changes = {}) => ({ kind: 'creature', id, cardId: `t${nextId += 1}`, side, health: 10, shield: 0, statuses: {}, tired: false, fresh: false, ...changes });
+const inHand = (kind, id) => ({ kind, id, cardId: `h${nextId += 1}`, side: PLAYER });
+/** The player's turn, with exactly these cards out and in hand, and plenty of energy. */
+function arrange({ mine = [], theirs = [], hand = [], energy = 8 }) {
+  const battle = structuredClone(start());
+  Object.assign(battle.keepers[PLAYER], { table: mine, hand, energy });
+  battle.keepers[OPPONENT].table = theirs;
   return battle;
-};
+}
+const after = (battle, card) => findOnTable(battle, card.cardId);
 
-test('distance counts steps, and walking goes round whatever is in the way', () => {
-  assert.equal(distance(toTile(0, 0), toTile(4, 4)), 8);
-  assert.deepEqual(neighbours(0), [1, 5]);
-  assert.deepEqual([...reachable(0, 1, new Set([1])).keys()], [5]);
-  assert.equal(reachable(0, 3, new Set([1])).get(6), 2);
-  assert.equal(reachable(0, 9, new Set([1, 5])).size, 0);
+test('a battle opens with a hand each, and an extra two cards for whoever goes second', () => {
+  const battle = start();
+  assert.equal(battle.active, PLAYER);
+  assert.deepEqual(battle.keepers.map(({ hand }) => hand.length), [OPENING_HAND, OPENING_HAND + 2]);
+  assert.deepEqual([battle.keepers[PLAYER].energy, battle.keepers[PLAYER].health], [FIRST_ENERGY, KEEPER_HEALTH]);
+  assert.throws(() => createBattle({ decks: [DECK, []], seed: 1 }));
 });
 
-test('three start on the field, two wait, and the fastest acts first', () => {
-  const battle = start(['mosskip', 'cindrel', 'noxling', 'cobblet', 'potkin'], ['tenebrick']);
-  assert.equal(onField(battle, PLAYER).length, 3);
-  assert.equal(reserves(battle, PLAYER).length, 2);
-  assert.equal(activeUnit(battle).creatureId, 'cindrel');
-  assert.equal(activeUnit(battle).energy, 1);
-  assert.throws(() => start([], ['mosskip']));
-  assert.throws(() => start(['mosskip'], ['nobody']));
-  assert.throws(() => start(['mosskip'], ['cindrel'], [toTile(4, 1)]));
+test('the seed decides the shuffle, and nothing else does', () => {
+  assert.deepEqual(start({ seed: 9 }), start({ seed: 9 }));
+  assert.notDeepEqual(start({ seed: 9 }).keepers[0].hand, start({ seed: 10 }).keepers[0].hand);
+  const cards = ({ hand, deck }) => [...hand, ...deck].map(({ id }) => id).sort();
+  assert.deepEqual(cards(start({ seed: 9 }).keepers[0]), DECK.map(({ id }) => id).sort());
 });
 
-test('a creature moves once, before it acts, and never through anything', () => {
-  const battle = start(['cindrel'], ['tenebrick'], [toTile(3, 1)]);
-  assert.equal(stepsFor(getCreature('cindrel')), 3);
-  assert.ok(!walkableTiles(battle).has(toTile(3, 1)));
-  const moved = act(battle, { type: 'move', tile: toTile(4, 2) }).battle;
-  assert.equal(activeUnit(moved).tile, toTile(4, 2));
-  assert.equal(walkableTiles(moved).size, 0);
-  assert.equal(activeUnit(battle).tile, toTile(4, 1), 'the battle passed in is unchanged');
-  assert.throws(() => act(moved, { type: 'move', tile: toTile(4, 3) }));
-  assert.throws(() => act(battle, { type: 'move', tile: toTile(0, 1) }));
+test('each turn refills energy with one more, up to a limit, and draws a card', () => {
+  let battle = start();
+  battle = act(act(battle, { type: 'end' }).battle, { type: 'end' }).battle;
+  assert.deepEqual([battle.keepers[PLAYER].energy, battle.keepers[PLAYER].hand.length], [FIRST_ENERGY + 1, OPENING_HAND + 1]);
+  for (let i = 0; i < 14; i += 1) battle = act(battle, { type: 'end' }).battle;
+  assert.equal(battle.keepers[PLAYER].energyLimit, MAX_ENERGY);
 });
 
-test('an attack needs its target in reach, does the damage the rule says, and ends the turn', () => {
-  const far = start(['cindrel'], ['mosskip']);
-  assert.deepEqual(targetTiles(far, 'basic'), []);
-  const near = arrange(far, '0-0', { '1-0': { tile: toTile(3, 1) } });
-  assert.deepEqual(targetTiles(near, 'basic'), [toTile(3, 1)]);
-  assert.deepEqual(forecast(near, 'basic', toTile(3, 1)), [{ unitId: '1-0', damage: 2, heal: 0, shield: 0, falls: false }]);
-  const after = act(near, { type: 'use', slot: 'basic', tile: toTile(3, 1) }).battle;
-  assert.equal(getUnit(after, '1-0').health, 8);
-  assert.throws(() => act(far, { type: 'use', slot: 'basic', tile: toTile(0, 1) }));
+test('playing a creature costs energy, and it waits a turn unless it is swift', () => {
+  const [slow, swift] = [inHand('creature', 'mosskip'), inHand('creature', 'wickmoth')];
+  const before = arrange({ hand: [slow, swift] });
+  const battle = act(act(before, { type: 'play', cardId: slow.cardId }).battle, { type: 'play', cardId: swift.cardId }).battle;
+  assert.equal(battle.keepers[PLAYER].energy, 8 - costOf(slow) - costOf(swift));
+  assert.deepEqual([canAttack(battle, after(battle, slow)), canAttack(battle, after(battle, swift))], [false, true]);
+  assert.equal(before.keepers[PLAYER].table.length, 0, 'the battle passed in is unchanged');
+  assert.equal(playBlocked(arrange({ hand: [slow], energy: 1 }), slow), 'energy');
+  assert.equal(playBlocked(arrange({ hand: [slow], mine: Array.from({ length: TABLE_SIZE }, () => onTable('cobblet', PLAYER)) }), slow), 'full');
 });
 
-test('a special move costs energy, and a silenced creature cannot use one', () => {
-  const near = arrange(start(['cindrel'], ['mosskip']), '0-0', { '1-0': { tile: toTile(2, 1) } });
-  assert.deepEqual(targetTiles(near, 'active'), []);
-  const ready = arrange(near, '0-0', { '0-0': { energy: 2 } });
-  assert.deepEqual(targetTiles(ready, 'active'), [toTile(2, 1)]);
-  const after = act(ready, { type: 'use', slot: 'active', tile: toTile(2, 1) }).battle;
-  assert.equal(getUnit(after, '1-0').health, 6);
-  assert.equal(getUnit(after, '0-0').tile, toTile(3, 1), 'Ember Dash runs up to its target');
-  assert.deepEqual(targetTiles(arrange(ready, '0-0', { '0-0': { energy: 2, statuses: { silenced: 1 } } }), 'active'), []);
+test('an attack nobody blocks hits the Keeper, and tires the attacker', () => {
+  const attacker = onTable('mosskip', PLAYER);
+  const attacking = act(arrange({ mine: [attacker] }), { type: 'attack', attackerIds: [attacker.cardId] }).battle;
+  assert.equal(attacking.phase, 'block');
+  assert.throws(() => act(attacking, { type: 'end' }));
+  const done = act(attacking, { type: 'block', blocks: {} }).battle;
+  assert.equal(done.keepers[OPPONENT].health, KEEPER_HEALTH - hitFor(attacker, null));
+  assert.equal(canBlock(after(done, attacker)), false);
+  assert.throws(() => act(done, { type: 'attack', attackerIds: [attacker.cardId] }), 'only one attack a turn');
 });
 
-test('an area hits the tiles beside it, and only foes', () => {
-  const battle = arrange(start(['noxling', 'cobblet'], ['mosskip', 'cindrel', 'potkin']), '0-0', {
-    '0-0': { tile: toTile(3, 2), energy: 2 }, '0-1': { tile: toTile(2, 1) },
-    '1-0': { tile: toTile(1, 1) }, '1-1': { tile: toTile(2, 2) }, '1-2': { tile: toTile(0, 4) },
-  });
-  const after = act(battle, { type: 'use', slot: 'active', tile: toTile(1, 2) }).battle;
-  assert.ok(getUnit(after, '1-0').health < 10 && getUnit(after, '1-1').health < 10);
-  assert.equal(getUnit(after, '1-2').health, 10);
-  assert.equal(getUnit(after, '0-1').health, 10);
-  assert.equal(getUnit(after, '1-0').statuses.dazzled, 1);
+test('a blocker and an attacker hit each other, and the Keeper is safe', () => {
+  const [attacker, blocker] = [onTable('cindrel', PLAYER, { health: 1 }), onTable('mosskip', OPPONENT)];
+  const attacking = act(arrange({ mine: [attacker], theirs: [blocker] }), { type: 'attack', attackerIds: [attacker.cardId] }).battle;
+  const { battle } = act(attacking, { type: 'block', blocks: { [attacker.cardId]: blocker.cardId } });
+  assert.equal(battle.keepers[OPPONENT].health, KEEPER_HEALTH);
+  assert.equal(after(battle, blocker).health, 10 - 2);
+  assert.equal(after(battle, attacker), null, 'it falls, but its own hit still lands');
 });
 
-test('shields soak up damage, healing stops at full health, and neither is wasted', () => {
-  const near = arrange(start(['cindrel'], ['mosskip']), '0-0', { '1-0': { tile: toTile(3, 1), shield: 1 } });
-  const target = getUnit(act(near, { type: 'use', slot: 'basic', tile: toTile(3, 1) }).battle, '1-0');
-  assert.deepEqual([target.health, target.shield], [9, 0]);
-  const healer = arrange(start(['mosskip'], ['tenebrick']), '0-0', { '0-0': { energy: 3 } });
-  assert.deepEqual(targetTiles(healer, 'active'), []);
-  const hurt = arrange(healer, '0-0', { '0-0': { energy: 3, health: 9 } });
-  assert.equal(getUnit(act(hurt, { type: 'use', slot: 'active', tile: toTile(4, 1) }).battle, '0-0').health, 10);
-});
-
-test('guarding softens hits until the creature acts again', () => {
-  const battle = arrange(start(['tenebrick'], ['drainmaw']), '0-0', { '1-0': { tile: toTile(3, 1), energy: 3 } });
-  const guarded = act(battle, { type: 'guard' }).battle;
-  const swallow = (from) => act(arrange(from, '1-0', { '1-0': { energy: 3 } }), { type: 'use', slot: 'active', tile: toTile(4, 1) });
-  const lost = (from) => swallow(from).events.find(({ type }) => type === 'hurt').amount;
-  assert.equal(lost(battle) - lost(guarded), 2);
-  assert.equal(getUnit(act(swallow(guarded).battle, { type: 'wait' }).battle, '0-0').guarding, false);
-});
-
-test('a push goes straight back and stops at an edge, an obstacle or another creature', () => {
-  const pushed = (obstacles, row) => {
-    const battle = arrange(start(['cobblet'], ['mosskip'], obstacles), '0-0', { '0-0': { tile: toTile(row + 1, 2), energy: 2 }, '1-0': { tile: toTile(row, 2) } });
-    return getUnit(act(battle, { type: 'use', slot: 'active', tile: toTile(row, 2) }).battle, '1-0').tile;
-  };
-  assert.equal(pushed([], 2), toTile(0, 2));
-  assert.equal(pushed([], 1), toTile(0, 2));
-  assert.equal(pushed([toTile(1, 2)], 2), toTile(2, 2));
-});
-
-test('statuses do what they say and wear off', () => {
-  const rooted = arrange(start(['cindrel'], ['tenebrick']), '0-0', { '0-0': { statuses: { rooted: 1 } } });
-  assert.equal(walkableTiles(rooted).size, 0);
-  const next = act(rooted, { type: 'wait' }).battle;
-  assert.ok(walkableTiles(arrange(next, '0-0')).size > 0);
-  const slowed = arrange(start(['cindrel'], ['tenebrick']), '1-0', { '0-0': { statuses: { slowed: 2 } } });
-  assert.equal(activeUnit(act(slowed, { type: 'wait' }).battle).id, '1-0');
-  const burning = arrange(start(['cindrel', 'cobblet'], ['tenebrick']), '1-0', { '0-0': { statuses: { burning: 1 } } });
-  assert.equal(getUnit(act(burning, { type: 'wait' }).battle, '0-0').health, 9);
-});
-
-test('a reserve steps in when a creature falls, and losing everyone loses the battle', () => {
-  const battle = arrange(start(['cindrel'], ['mosskip', 'cobblet', 'potkin', 'noxling']), '0-0', { '1-0': { tile: toTile(3, 1), health: 1 } });
-  const { battle: after, events } = act(battle, { type: 'use', slot: 'basic', tile: toTile(3, 1) });
-  assert.equal(getUnit(after, '1-0').place, 'fallen');
-  assert.equal(getUnit(after, '1-3').place, 'field');
-  assert.ok(events.some(({ type, unitId }) => type === 'enter' && unitId === '1-3'));
-  const last = arrange(start(['cindrel'], ['mosskip']), '0-0', { '1-0': { tile: toTile(3, 1), health: 1 } });
-  const won = act(last, { type: 'use', slot: 'basic', tile: toTile(3, 1) }).battle;
-  assert.deepEqual([won.over, won.winner], [true, PLAYER]);
-  assert.throws(() => act(won, { type: 'wait' }));
-});
-
-test('burning can finish a creature, and the battle with it', () => {
-  const battle = arrange(start(['cindrel'], ['tenebrick']), '0-0', { '1-0': { health: 1, statuses: { burning: 1 } } });
-  assert.equal(act({ ...battle, queue: ['1-0'] }, { type: 'wait' }).battle.winner, PLAYER);
-});
-
-test('swapping keeps the hurt creature’s health and puts a reserve in its place', () => {
-  const battle = arrange(start(['cindrel', 'mosskip', 'noxling', 'cobblet'], ['tenebrick']), '0-0', { '0-0': { health: 3 } });
-  const after = act(battle, { type: 'swap', unitId: '0-3' }).battle;
-  assert.deepEqual([getUnit(after, '0-3').tile, getUnit(after, '0-0').place, getUnit(after, '0-0').health], [toTile(4, 1), 'reserve', 3]);
-  assert.throws(() => act(battle, { type: 'swap', unitId: '1-0' }));
-});
-
-test('a battle nobody finishes is decided on health', () => {
-  let battle = arrange(start(['mosskip'], ['cobblet']), '0-0', { '1-0': { health: 9 } });
-  while (!battle.over) battle = act(battle, { type: 'wait' }).battle;
-  assert.deepEqual([battle.round, battle.winner], [ROUND_LIMIT, PLAYER]);
-});
-
-/** Teams that between them use every creature, so every move is carried out somewhere. */
-const TEAM_PAIRS = Array.from({ length: 30 }, (_, i) => {
-  const pick = (offset) => CREATURES[(i + offset * 7) % CREATURES.length].id;
-  return [[0, 1, 2, 3, 4].map(pick), [5, 6, 7, 8, 9].map(pick)].map((team) => [...new Set(team)]);
-});
-
-test('computer opponents always choose legal turns, and battles last a sensible time', () => {
-  const rounds = TEAM_PAIRS.map((teams) => play(start(...teams, [toTile(2, 0), toTile(2, 4)]), ['steady', 'steady']).round).sort((a, b) => a - b);
-  assert.ok(rounds[3] >= 5 && rounds[26] <= 14, rounds.join(' '));
-});
-
-test('the same battle always plays out the same way', () => {
-  const battle = () => play(start(...TEAM_PAIRS[3]), ['keen', 'steady']);
-  assert.deepEqual(battle(), battle());
-});
-
-test('each level of opponent is harder than the one before', () => {
-  const levels = Object.keys(SKILLS);
-  levels.slice(1).forEach((better, index) => {
-    // Both sides of each pairing, so neither the teams nor going first decide it.
-    const wins = TEAM_PAIRS.slice(0, 10).flatMap((teams) => [PLAYER, OPPONENT].map((side) => {
-      const skills = side === PLAYER ? [better, levels[index]] : [levels[index], better];
-      return play(start(...teams), skills).winner === side;
-    })).filter(Boolean).length;
-    assert.ok(wins >= 13, `${better} won ${wins} of 20 against ${levels[index]}`);
-  });
-});
-
-test('every opponent is complete, and leaves the rarest creatures as a surprise', () => {
-  for (const { team, district, skill, obstacles, greeting, beaten } of OPPONENTS) {
-    assert.ok(getDistrict(district) && SKILLS[skill] && greeting && beaten);
-    assert.equal(new Set(team).size, team.length);
-    for (const id of team) assert.ok(!['legendary', 'mythic'].includes(getCreature(id).rarity), id);
-    assert.ok(start(['mosskip', 'cindrel', 'noxling'], team, obstacles));
+test('only ready creatures block, and each blocks once', () => {
+  const [a, b] = [onTable('cindrel', PLAYER), onTable('mosskip', PLAYER)];
+  const [tired, slowed, ready] = [onTable('cobblet', OPPONENT, { tired: true }), onTable('cobblet', OPPONENT, { statuses: { slowed: 1 } }), onTable('cobblet', OPPONENT)];
+  const attacking = act(arrange({ mine: [a, b], theirs: [tired, slowed, ready] }), { type: 'attack', attackerIds: [a.cardId, b.cardId] }).battle;
+  for (const blocks of [{ [a.cardId]: tired.cardId }, { [a.cardId]: slowed.cardId }, { [a.cardId]: ready.cardId, [b.cardId]: ready.cardId }, { nobody: ready.cardId }]) {
+    assert.throws(() => act(attacking, { type: 'block', blocks }));
   }
 });
 
-test('a new player can field all three starters, with the other two on loan', () => {
-  const save = saveWithStarter('noxling');
-  assert.deepEqual(currentTeam(save), ['noxling', 'mosskip', 'cindrel']);
-  assert.deepEqual(availableCreatures(save).map(({ id }) => isOnLoan(save, id)), [false, true, true]);
+test('a special costs energy, tires its user and does what it says', () => {
+  const [user, target] = [onTable('potkin', PLAYER), onTable('mosskip', OPPONENT)];
+  const battle = arrange({ mine: [user], theirs: [target], energy: 5 });
+  const action = { type: 'special', cardId: user.cardId, targetId: target.cardId };
+  assert.deepEqual(forecast(battle, action).get(target.cardId), { damage: 4, heal: 0, shield: 0, falls: false });
+  const done = act(battle, action).battle;
+  assert.deepEqual([after(done, target).health, after(done, target).statuses.rooted, after(done, user).tired, done.keepers[PLAYER].energy], [6, 1, true, 3]);
+  assert.equal(specialBlocked(done, after(done, user)), 'tired');
+  assert.equal(specialBlocked(arrange({ mine: [onTable('potkin', PLAYER, { statuses: { silenced: 1 } })], theirs: [target] }), onTable('potkin', PLAYER, { statuses: { silenced: 1 } })), 'silenced');
+  assert.equal(specialBlocked(arrange({ mine: [user] }), user), 'target');
 });
 
-test('meeting creatures counts win or lose, but only a win opens the next opponent', () => {
+test('an area reaches the chosen creature and those beside it', () => {
+  const user = onTable('noxling', PLAYER);
+  const theirs = ['mosskip', 'cindrel', 'potkin', 'cobblet'].map((id) => onTable(id, OPPONENT));
+  const done = act(arrange({ mine: [user], theirs }), { type: 'special', cardId: user.cardId, targetId: theirs[1].cardId }).battle;
+  assert.deepEqual(theirs.map((card) => after(done, card).health < 10), [true, true, true, false]);
+});
+
+test('a push stops a creature blocking this turn', () => {
+  const [user, target] = [onTable('cobblet', PLAYER), onTable('mosskip', OPPONENT)];
+  const done = act(arrange({ mine: [user], theirs: [target] }), { type: 'special', cardId: user.cardId, targetId: target.cardId }).battle;
+  assert.equal(canBlock(after(done, target)), false);
+});
+
+test('statuses do what they say and wear off', () => {
+  const [rooted, burning] = [onTable('mosskip', PLAYER, { statuses: { rooted: 1 } }), onTable('mosskip', OPPONENT, { health: 1, statuses: { burning: 1 } })];
+  const battle = arrange({ mine: [rooted], theirs: [burning] });
+  assert.equal(canAttack(battle, rooted), false);
+  const next = act(battle, { type: 'end' }).battle;
+  assert.deepEqual(after(next, rooted).statuses, {});
+  assert.equal(after(next, burning), null, 'burning takes the last health');
+  assert.equal(hitFor(onTable('mosskip', PLAYER, { statuses: { dazzled: 1 } }), null), hitFor(rooted, null) - 1);
+});
+
+test('shields soak up damage and do not add together, and healing stops at full health', () => {
+  const [hurt, whole] = [onTable('mosskip', PLAYER, { health: 8 }), onTable('mosskip', PLAYER, { shield: 4 })];
+  const [tea, umbrella] = [inHand('charm', 'hot-tea'), inHand('charm', 'borrowed-umbrella')];
+  const battle = arrange({ mine: [hurt, whole], hand: [tea, umbrella] });
+  assert.deepEqual(targetsFor(battle, tea).map(({ cardId }) => cardId), [hurt.cardId]);
+  assert.deepEqual(targetsFor(battle, umbrella).map(({ cardId }) => cardId), [hurt.cardId]);
+  assert.equal(after(act(battle, { type: 'play', cardId: tea.cardId, targetId: hurt.cardId }).battle, hurt).health, 10);
+  assert.throws(() => act(battle, { type: 'play', cardId: tea.cardId, targetId: whole.cardId }));
+});
+
+test('every charm does something and is then gone', () => {
+  assert.equal(new Set(CHARMS.map(({ id }) => id)).size, CHARMS.length);
+  for (const { id, element, text, cost } of CHARMS) {
+    assert.ok(ELEMENTS[element] && text && cost > 0, id);
+    const card = inHand('charm', id);
+    const battle = arrange({ mine: [onTable('mosskip', PLAYER, { health: 5, tired: true })], theirs: [onTable('mosskip', OPPONENT)], hand: [card] });
+    const { battle: done, events } = act(battle, { type: 'play', cardId: card.cardId, targetId: targetsFor(battle, card)[0]?.cardId });
+    assert.ok(events.length > 1, id);
+    assert.ok(!done.keepers[PLAYER].hand.some(({ cardId }) => cardId === card.cardId), id);
+  }
+});
+
+test('a Keeper with no health loses, and an empty deck costs health until someone does', () => {
+  const attacker = onTable('mosskip', PLAYER);
+  const last = arrange({ mine: [attacker] });
+  last.keepers[OPPONENT].health = 1;
+  const won = act(act(last, { type: 'attack', attackerIds: [attacker.cardId] }).battle, { type: 'block', blocks: {} }).battle;
+  assert.deepEqual([won.over, won.winner], [true, PLAYER]);
+  assert.throws(() => act(won, { type: 'end' }));
+  let idle = start();
+  while (!idle.over) idle = act(idle, { type: 'end' }).battle;
+  assert.ok(idle.turn < 80);
+});
+
+test('an opponent blocks when it would otherwise lose', () => {
+  const [attacker, guard] = [onTable('mosskip', PLAYER), onTable('cindrel', OPPONENT)];
+  const battle = arrange({ mine: [attacker], theirs: [guard] });
+  battle.keepers[OPPONENT].health = 2;
+  const attacking = act(battle, { type: 'attack', attackerIds: [attacker.cardId] }).battle;
+  for (const skill of Object.keys(SKILLS)) assert.deepEqual(chooseBlocks(attacking, skill), { [attacker.cardId]: guard.cardId }, skill);
+});
+
+test('every opponent has a full deck, and leaves the rarest creatures as a surprise', () => {
+  for (const { deck, district, skill, greeting, beaten } of OPPONENTS) {
+    assert.ok(getDistrict(district) && SKILLS[skill] && greeting && beaten);
+    assert.equal(new Set(deck).size, DECK_CREATURES);
+    for (const id of deck) assert.ok(!['legendary', 'mythic'].includes(getCreature(id).rarity), id);
+  }
+});
+
+test('a new player can build a full deck from the starters and the Commons', () => {
+  const save = saveWithStarter('noxling');
+  const deck = currentDeck(save);
+  assert.equal(new Set(deck).size, DECK_CREATURES);
+  assert.deepEqual([deck[0], isOnLoan(save, 'noxling'), isOnLoan(save, 'mosskip')], ['noxling', false, true]);
+  assert.ok(availableCreatures(save).length > DECK_CREATURES);
+  assert.ok(!canUse(save, getCreature('tenebrick')));
+  for (const creature of CREATURES) assert.ok(creatureCost(creature) >= 2 && creatureCost(creature) <= 5, creature.id);
+});
+
+test('creatures that came to the table are met win or lose, but only a win opens the next opponent', () => {
   const save = saveWithStarter();
   const [first, second] = OPPONENTS;
   assert.ok(isOpen(save, first.id) && !isOpen(save, second.id) && !isOpen(save, 'nobody'));
-  assert.deepEqual(recordBattle(save, first.id, OPPONENT, NOW), first.team);
-  assert.ok(first.team.every((id) => isDiscovered(save, id)) && !isOpen(save, second.id));
-  assert.deepEqual(recordBattle(save, first.id, PLAYER, NOW), []);
+  assert.deepEqual(recordBattle(save, first.id, OPPONENT, ['potkin', 'mosskip', 'potkin'], NOW), ['potkin']);
+  assert.ok(isDiscovered(save, 'potkin') && !isOpen(save, second.id));
+  assert.deepEqual(recordBattle(save, first.id, PLAYER, [], NOW), []);
   assert.ok(isOpen(save, second.id));
   assert.deepEqual([save.battles.fought, save.battles.won], [2, 1]);
   const { status, save: reread } = inspectSave(save, NOW);
@@ -218,17 +202,22 @@ test('meeting creatures counts win or lose, but only a win opens the next oppone
   assert.deepEqual(reread, save);
 });
 
-test('a real version 2 save keeps everything and gains battles', async () => {
-  const old = JSON.parse(await readFile(new URL('./fixtures/save-v2.json', import.meta.url), 'utf8'));
-  assert.equal(old.version, 2);
-  const { status, save } = inspectSave(old, NOW);
+test('real saves from versions 2 and 3 keep everything', async () => {
+  const read = async (version) => JSON.parse(await readFile(new URL(`./fixtures/save-v${version}.json`, import.meta.url), 'utf8'));
+  const second = await read(2);
+  const upgraded = inspectSave(second, NOW);
+  assert.equal(upgraded.status, 'ok');
+  assert.deepEqual(upgraded.save, { ...second, version: SAVE_VERSION, battles: createSave(NOW).battles, settings: { ...second.settings, battleSpeed: 'normal' } });
+  const third = await read(3);
+  assert.equal(third.version, 3);
+  const { status, save } = inspectSave(third, NOW);
   assert.equal(status, 'ok');
-  assert.deepEqual(save, { ...old, version: SAVE_VERSION, battles: createSave(NOW).battles, settings: { ...old.settings, battleSpeed: 'normal' } });
+  assert.deepEqual(save, { ...third, version: SAVE_VERSION, battles: { deck: [], fought: 1, won: 1, beaten: third.battles.beaten } });
 });
 
 test('damaged battle records are repaired', () => {
-  const save = { ...saveWithStarter(), battles: { team: ['cindrel', 'nobody', 'cindrel'], fought: 2, won: 9, beaten: { nobody: 'x', 'wren-abara': 'x' } } };
+  const save = { ...saveWithStarter(), battles: { deck: ['cindrel', 'nobody', 'cindrel'], fought: 2, won: 9, beaten: { nobody: 'x', 'wren-abara': 'x' } } };
   const { status, save: fixed } = inspectSave(save, NOW);
   assert.equal(status, 'repaired');
-  assert.deepEqual([fixed.battles.team, fixed.battles.won, Object.keys(fixed.battles.beaten)], [['cindrel'], 2, ['wren-abara']]);
+  assert.deepEqual([fixed.battles.deck, fixed.battles.won, Object.keys(fixed.battles.beaten)], [['cindrel'], 2, ['wren-abara']]);
 });
