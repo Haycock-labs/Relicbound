@@ -499,7 +499,7 @@ Combat must reward planning, positioning, ability timing and team composition.
 
 Battles must not become simple button-mashing or automatic damage calculations.
 
-**Luke's decision, 28 December 2026: battles are a full card game.** Players build a deck, draw cards, spend energy, attack and block. This replaces the team format, the 5 × 5 battlefield and the turn system in 6.2 to 6.4, and the grid and movement items in Phase 4. `docs/BATTLE_SYSTEM.md` has the rules.
+**Luke's decision, 28 December 2026: battles are a full card game.** Players build a deck, draw cards, spend energy, attack and block. This replaces the team format, the 5 × 5 battlefield and the turn system in 6.2 to 6.4, and the grid and movement items in Phase 4. `docs/BATTLE_SYSTEM.md` has the rules. Each creature has its own health. The rules may be similar to other card games, but the wording, names, art and card layout must be Relicbound's own.
 
 ### 6.2 Team format
 

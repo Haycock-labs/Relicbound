@@ -15,7 +15,7 @@ import { getOwned } from '../systems/collection.js';
 import { html, onAction, render } from '../utils/dom.js';
 import { startBattle } from './battle-fight.js';
 
-const COSTS = [2, 3, 4, 5];
+const COSTS = [1, 2, 3, 4, 5, 6];
 
 /** How many of the chosen creatures cost each amount, so a slow deck is easy to spot. */
 const curve = (deck) => {

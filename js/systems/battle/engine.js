@@ -14,11 +14,11 @@
 import { getAbility } from '../../data/abilities.js';
 import { getCharm } from '../../data/charms.js';
 import { getCreature } from '../../data/creatures.js';
-import { attackPower, damageDealt, isAttack, MAX_HEALTH } from '../battle-rules.js';
+import { attackPower, damageDealt, isAttack } from '../battle-rules.js';
 
 export const PLAYER = 0;
 export const OPPONENT = 1;
-export const KEEPER_HEALTH = 20;
+export const KEEPER_HEALTH = 25;
 /** A Keeper takes hits as a creature with this defence would. */
 export const KEEPER_DEFENCE = 6;
 export const TABLE_SIZE = 5;
@@ -28,21 +28,26 @@ export const FIRST_ENERGY = 3;
 export const MAX_ENERGY = 8;
 /** Lost at the start of each turn once the deck has run out, so every battle ends. */
 export const EMPTY_DECK_LOSS = 2;
+/** Extra energy the Veil gives a Keeper next turn for each creature they lose, up to a limit. */
+export const VEIL_GIFT = 1;
+export const VEIL_GIFT_LIMIT = 2;
 /** Creatures this fast can attack on the turn they arrive. */
 export const SWIFT_SPEED = 8;
 
 const attributesOf = ({ id }) => getCreature(id).attributes;
+/** A creature's full health, from its attributes. */
+export const fullHealth = (card) => attributesOf(card).health;
 export const isSwift = (creature) => creature.attributes.speed >= SWIFT_SPEED;
 export const basicOf = ({ id }) => getAbility(getCreature(id).abilities[0]);
 export const specialOf = ({ id }) => getAbility(getCreature(id).abilities[1]);
 
 /** What a creature costs to play, from what it brings to the table. */
 export function creatureCost(creature) {
-  const { attack, defence } = creature.attributes;
+  const { attack, defence, health } = creature.attributes;
   const [basic, special] = creature.abilities.map(getAbility);
   const reachesMany = ['area', 'enemies'].includes(special.target);
-  const strength = attack + defence + 2 * attackPower(basic) + (isSwift(creature) ? 1 : 0) + (reachesMany ? 2 : 0);
-  return Math.min(5, Math.max(2, Math.round((strength - 7) / 3)));
+  const strength = 0.7 * health + attack + defence / 2 + 2 * attackPower(basic) + (isSwift(creature) ? 1 : 0) + (reachesMany ? 2 : 0);
+  return Math.min(6, Math.max(1, Math.round((strength - 10.5) / 2.7)));
 }
 export const costOf = (card) => (card.kind === 'charm' ? getCharm(card.id).cost : creatureCost(getCreature(card.id)));
 
@@ -85,7 +90,7 @@ export function createBattle({ decks, seed, first = PLAYER }) {
     const cards = shuffle(deck.map((card, index) => ({ kind: card.kind, id: card.id, cardId: `${side}-${index}`, side })), seed * 2 + side);
     // Whoever goes second starts with two more cards.
     const size = OPENING_HAND + (side === first ? 0 : 2);
-    return { health: KEEPER_HEALTH, energy: 0, energyLimit: FIRST_ENERGY - 1, hand: cards.slice(0, size), deck: cards.slice(size), table: [] };
+    return { health: KEEPER_HEALTH, energy: 0, energyLimit: FIRST_ENERGY - 1, hand: cards.slice(0, size), deck: cards.slice(size), table: [], lost: 0 };
   });
   const battle = { keepers, turn: 0, active: 1 - first, phase: 'main', attacked: false, attackerIds: [], over: false, winner: null };
   const events = [];
@@ -133,7 +138,10 @@ function hurt(battle, events, card, amount, { cause = 'hit', by = null } = {}) {
 /** Clears away every creature with no health left. Called once all of an action's damage is done. */
 function clearFallen(battle, events) {
   for (const keeper of battle.keepers) {
-    for (const card of keeper.table.filter(({ health }) => health <= 0)) events.push({ type: 'fall', cardId: card.cardId, after: copyCard(card) });
+    for (const card of keeper.table.filter(({ health }) => health <= 0)) {
+      keeper.lost += 1;
+      events.push({ type: 'fall', cardId: card.cardId, after: copyCard(card) });
+    }
     keeper.table = keeper.table.filter(({ health }) => health > 0);
   }
 }
@@ -144,8 +152,10 @@ function startTurn(battle, events) {
   const side = battle.active;
   const keeper = battle.keepers[side];
   keeper.energyLimit = Math.min(MAX_ENERGY, keeper.energyLimit + 1);
-  keeper.energy = keeper.energyLimit;
-  events.push({ type: 'turn', side, turn: battle.turn });
+  const gift = Math.min(VEIL_GIFT_LIMIT, keeper.lost * VEIL_GIFT);
+  keeper.energy = keeper.energyLimit + gift;
+  keeper.lost = 0;
+  events.push({ type: 'turn', side, turn: battle.turn, gift });
   for (const card of keeper.table) {
     Object.assign(card, { tired: false, fresh: false });
     if (has(card, 'burning')) hurt(battle, events, card, 1, { cause: 'burn' });
@@ -156,7 +166,7 @@ function startTurn(battle, events) {
 }
 
 function heal(events, card, power) {
-  const amount = Math.min(power, MAX_HEALTH - card.health);
+  const amount = Math.min(power, fullHealth(card) - card.health);
   if (amount <= 0) return;
   card.health += amount;
   events.push({ type: 'heal', cardId: card.cardId, amount, after: copyCard(card) });
@@ -180,7 +190,7 @@ export const canAttack = (battle, card) => battle.phase === 'main' && !battle.at
 export const canBlock = (card) => !card.tired && !has(card, 'slowed');
 
 const inMain = (battle) => !battle.over && battle.phase === 'main';
-const canBeHealed = (card, power) => power > 0 && card.health < MAX_HEALTH;
+const canBeHealed = (card, power) => power > 0 && card.health < fullHealth(card);
 
 /** Creatures a card or special can be aimed at. Those that need no choice list what they would reach. */
 export function targetsFor(battle, card) {
@@ -243,7 +253,7 @@ function playCard(battle, events, card, targetId) {
   keeper.hand = keeper.hand.filter(({ cardId }) => cardId !== card.cardId);
   keeper.energy -= costOf(card);
   if (card.kind === 'creature') {
-    const arrived = { ...card, health: MAX_HEALTH, shield: 0, statuses: {}, tired: false, fresh: true };
+    const arrived = { ...card, health: fullHealth(card), shield: 0, statuses: {}, tired: false, fresh: true };
     keeper.table.push(arrived);
     events.push({ type: 'arrive', side, cardId: card.cardId, after: copyCard(arrived) });
     return;

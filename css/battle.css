@@ -19,8 +19,8 @@
 .deck { gap: var(--s4); }
 .deck__greeting { padding-left: var(--s4); border-left: 3px solid var(--jade); font-size: var(--text-lg); color: var(--text-soft); }
 .deck__summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--s4); }
-.curve { display: flex; gap: var(--s2); }
-.curve li { position: relative; display: grid; justify-items: center; align-content: end; width: 34px; height: 78px; font-size: var(--text-xs); }
+.curve { display: flex; gap: 4px; }
+.curve li { position: relative; display: grid; justify-items: center; align-content: end; width: 26px; height: 78px; font-size: var(--text-xs); }
 .curve__bar { width: 100%; height: calc(var(--share) * 9px); min-height: 3px; border-radius: 4px; background: var(--jade); order: 1; }
 .curve li > span:last-of-type { display: flex; align-items: center; order: 2; color: var(--text-soft); }
 .curve .icon { width: 13px; height: 13px; }
@@ -85,9 +85,9 @@
 .mini__badge[data-good="true"] { background: var(--jade); }
 .mini__badge:empty { display: none; }
 
-.mini[data-tired] { transform: rotate(7deg) scale(.93); opacity: .62; }
+.mini[data-tired] { transform: scale(.88); filter: grayscale(.75); opacity: .62; }
 .mini[data-waiting] { border-style: dashed; }
-.mini[data-attacking] { opacity: 1; transform: translateY(-9%); box-shadow: 0 0 0 2px var(--danger), 0 0 16px var(--danger); }
+.mini[data-attacking] { opacity: 1; filter: none; transform: translateY(-9%); box-shadow: 0 0 0 2px var(--danger), 0 0 16px var(--danger); }
 .row--theirs .mini[data-attacking] { transform: translateY(9%); }
 .mini[data-state="usable"] { box-shadow: 0 0 0 2px var(--jade), 0 0 11px color-mix(in srgb, var(--jade) 60%, transparent); }
 .mini[data-state="target"] { box-shadow: 0 0 0 3px var(--lamp), 0 0 16px color-mix(in srgb, var(--lamp) 70%, transparent); }
@@ -152,7 +152,7 @@
   .lobby__team .art { height: auto; width: 36%; }
   .lobby__team .art:first-child { height: auto; width: 46%; }
   .duel {
-    --big: min(10.5vw, 19dvh, 142px); --hw: min(8.6vw, 17dvh, 142px); max-width: 1180px;
+    --big: min(10.5vw, 18.4dvh, 142px); --hw: min(8.6vw, 17dvh, 142px); max-width: 1180px;
     grid-template: "bar theirs" auto "middle theirs" auto "middle mine" auto "you mine" auto "buttons hand" auto / minmax(240px, 34%) minmax(0, 1fr);
     align-content: center; column-gap: var(--s4);
   }

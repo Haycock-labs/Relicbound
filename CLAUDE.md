@@ -29,7 +29,7 @@ Read `MASTER_SPECIFICATION.md` first. It is the authority, and section 19 has th
 ## Adding a creature
 
 1. Add a record to the right file in `js/data/creatures/`. Use the next free number.
-2. Give it 10 health. Keep its other attributes, energy aside, within `ATTRIBUTE_BUDGET`. Rarity must not buy strength.
+2. Give it from 4 to 15 health, to suit its size. `creatureCost` sets its energy cost from that and its attacks. Keep its other attributes, energy aside, within `ATTRIBUTE_BUDGET`. Rarity must not buy strength.
 3. Give it one attack, one special move and one passive from `js/data/abilities.js`. The special move is a second attack, a heal or a shield.
 4. Run `npm run balance` and follow the targets in `docs/BATTLE_SYSTEM.md`.
 5. Add `assets/creatures/<id>/<id>-card.webp`, 720 x 720 with a transparent background.

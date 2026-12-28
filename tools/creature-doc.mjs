@@ -31,7 +31,7 @@ ${table(['No.', 'Name', 'Element', 'Rarity', 'Category', 'Role', 'Found in', 'Ev
 
 ## Attributes at level 1
 
-Every creature has 10 health. Leaving health and energy aside, a creature that can still evolve has ${ATTRIBUTE_BUDGET.canEvolve} points in total, and every other creature has ${ATTRIBUTE_BUDGET.fullyGrown}. Rarity makes no difference. [BATTLE_SYSTEM.md](BATTLE_SYSTEM.md) explains what the numbers do and how they were checked.
+Health runs from 4 to 15, and bigger creatures cost more energy to play. Leaving health and energy aside, a creature that can still evolve has ${ATTRIBUTE_BUDGET.canEvolve} points in total, and every other creature has ${ATTRIBUTE_BUDGET.fullyGrown}. Rarity makes no difference. [BATTLE_SYSTEM.md](BATTLE_SYSTEM.md) explains what the numbers do and how they were checked.
 
 ${table(['Name', ...ATTRIBUTES.map(({ name }) => name)], CREATURES.map((creature) => [creature.name, ...ATTRIBUTES.map(({ id }) => creature.attributes[id])]))}
 

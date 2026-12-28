@@ -12,9 +12,8 @@ import { getAbility, STATUSES, TARGETS } from '../data/abilities.js';
 import { getCharm } from '../data/charms.js';
 import { getCreature } from '../data/creatures.js';
 import { getOpponent, OPPONENTS } from '../data/opponents.js';
-import { MAX_HEALTH } from '../systems/battle-rules.js';
 import {
-  act, canAttack, canBlock, costOf, createBattle, findOnTable, forecast, hitFor, isSwift, KEEPER_HEALTH, needsTarget, OPPONENT, PLAYER, playBlocked, specialBlocked, specialOf, targetsFor,
+  act, canAttack, canBlock, costOf, createBattle, findOnTable, forecast, fullHealth, hitFor, isSwift, KEEPER_HEALTH, needsTarget, OPPONENT, PLAYER, playBlocked, specialBlocked, specialOf, targetsFor, VEIL_GIFT, VEIL_GIFT_LIMIT,
 } from '../systems/battle/engine.js';
 import { chooseAction, chooseBlocks } from '../systems/battle/opponent.js';
 import { buildDeck, recordBattle } from '../systems/battle/roster.js';
@@ -44,7 +43,7 @@ function describe(event, opponent) {
   const { type, side, after, card, amount } = event;
   const mine = side === PLAYER;
   switch (type) {
-    case 'turn': return mine ? 'Your turn.' : `${opponent.name}’s turn.`;
+    case 'turn': return `${mine ? 'Your turn.' : `${opponent.name}’s turn.`}${event.gift ? ` The Veil gives ${mine ? 'you' : 'them'} ${event.gift} extra energy.` : ''}`;
     case 'discard': return mine ? `Your hand is full, so ${cardName(card)} is lost.` : 'Their hand is full, so a card is lost.';
     case 'arrive': return `${mine ? 'You play' : `${opponent.name} plays`} ${cardName(after)}.`;
     case 'charm': return `${mine ? 'You use' : `${opponent.name} uses`} ${cardName(card)}. ${getCharm(card.id).text}`;
@@ -81,7 +80,7 @@ function showCard(card) {
   return openModal({
     title: creature.name, element: creature.element, className: 'modal--card',
     body: html`${framedCard({ creature })}
-      <p>Costs ${costOf(card)} energy to play.${card.statuses ? ` Health ${card.health} of ${MAX_HEALTH}${card.shield ? `, shield ${card.shield}` : ''}.` : ''}${isSwift(creature) ? ' Swift: it can act on the turn it arrives.' : ''}</p>
+      <p>Costs ${costOf(card)} energy to play.${card.statuses ? ` Health ${card.health} of ${fullHealth(card)}${card.shield ? `, shield ${card.shield}` : ''}.` : ''}${isSwift(creature) ? ' Swift: it can act on the turn it arrives.' : ''}</p>
       ${statuses.length ? html`<ul class="conditions">${statuses.map((id) => html`<li>${icon(STATUS_ICONS[id])}<span><strong>${id[0].toUpperCase() + id.slice(1)}.</strong> ${STATUSES[id]}</span></li>`)}</ul>` : ''}
       ${abilityList(creature.abilities)}`,
     actions: [{ label: 'Close', value: 'close', variant: 'primary' }],
@@ -97,7 +96,8 @@ function showRules() {
       <li><strong>New creatures</strong> wait a turn before they attack, unless they are swift.</li>
       <li><strong>Attack</strong> once a turn, with as many creatures as you like. They rest afterwards, so they cannot block.</li>
       <li><strong>Block</strong> by putting one of yours in front of an attacker. They hit each other. An attacker nobody blocks hits the Keeper.</li>
-      <li><strong>Damage stays.</strong> A creature with no health left is out of the battle.</li></ul>`,
+      <li><strong>Damage stays.</strong> A creature with no health left is out of the battle.</li>
+      <li><strong>The Veil gives back.</strong> For each creature you lose, you have ${VEIL_GIFT} extra energy on your next turn, up to ${VEIL_GIFT_LIMIT}.</li></ul>`,
     actions: [{ label: 'Got it', value: 'close', variant: 'primary' }],
   });
 }
@@ -224,7 +224,7 @@ export const battleFightScreen = {
       button.toggleAttribute('data-waiting', waiting && !card.tired);
       button.toggleAttribute('data-attacking', shown.attackerIds.includes(card.cardId) || (plan.mode === 'attack' && plan.attackers.has(card.cardId)));
       button.querySelector('.mini__health b').textContent = card.health;
-      button.querySelector('.mini__health').toggleAttribute('data-hurt', card.health < MAX_HEALTH);
+      button.querySelector('.mini__health').toggleAttribute('data-hurt', card.health < fullHealth(card));
       render(button.querySelector('.mini__marks'), html`${card.shield ? html`<span class="mark mark--shield">${icon('defence')}${card.shield}</span>` : ''}
         ${Object.keys(card.statuses).map((id) => html`<span class="mark">${icon(STATUS_ICONS[id])}</span>`)}${order ? html`<span class="mark mark--pair">${order}</span>` : ''}`);
       const extras = [card.shield && `shield ${card.shield}`, ...Object.keys(card.statuses), card.tired && 'resting', waiting && 'just arrived',

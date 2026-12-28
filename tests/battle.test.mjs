@@ -10,7 +10,7 @@ import { createSave, inspectSave, SAVE_VERSION } from '../js/save/schema.js';
 import { isDiscovered } from '../js/systems/collection.js';
 import {
   act, canAttack, canBlock, costOf, createBattle, creatureCost, findOnTable, FIRST_ENERGY, forecast, hitFor, KEEPER_HEALTH, MAX_ENERGY, OPENING_HAND, OPPONENT, PLAYER,
-  playBlocked, specialBlocked, TABLE_SIZE, targetsFor,
+  playBlocked, specialBlocked, TABLE_SIZE, targetsFor, VEIL_GIFT_LIMIT,
 } from '../js/systems/battle/engine.js';
 import { chooseBlocks, SKILLS } from '../js/systems/battle/opponent.js';
 import { availableCreatures, buildDeck, canUse, currentDeck, DECK_CREATURES, isOnLoan, isOpen, recordBattle } from '../js/systems/battle/roster.js';
@@ -19,7 +19,7 @@ import { NOW, saveWithStarter } from './helpers.mjs';
 const DECK = buildDeck(['mosskip', 'cindrel', 'noxling', 'puddlemote', 'wickmoth', 'cobblet', 'potkin', 'squabble']);
 const start = (options = {}) => createBattle({ decks: [DECK, DECK], seed: 5, first: PLAYER, ...options }).battle;
 let nextId = 0;
-const onTable = (id, side, changes = {}) => ({ kind: 'creature', id, cardId: `t${nextId += 1}`, side, health: 10, shield: 0, statuses: {}, tired: false, fresh: false, ...changes });
+const onTable = (id, side, changes = {}) => ({ kind: 'creature', id, cardId: `t${nextId += 1}`, side, health: getCreature(id).attributes.health, shield: 0, statuses: {}, tired: false, fresh: false, ...changes });
 const inHand = (kind, id) => ({ kind, id, cardId: `h${nextId += 1}`, side: PLAYER });
 /** The player's turn, with exactly these cards out and in hand, and plenty of energy. */
 function arrange({ mine = [], theirs = [], hand = [], energy = 8 }) {
@@ -80,7 +80,7 @@ test('a blocker and an attacker hit each other, and the Keeper is safe', () => {
   const attacking = act(arrange({ mine: [attacker], theirs: [blocker] }), { type: 'attack', attackerIds: [attacker.cardId] }).battle;
   const { battle } = act(attacking, { type: 'block', blocks: { [attacker.cardId]: blocker.cardId } });
   assert.equal(battle.keepers[OPPONENT].health, KEEPER_HEALTH);
-  assert.equal(after(battle, blocker).health, 10 - 2);
+  assert.equal(after(battle, blocker).health, 7 - 2);
   assert.equal(after(battle, attacker), null, 'it falls, but its own hit still lands');
 });
 
@@ -99,7 +99,7 @@ test('a special costs energy, tires its user and does what it says', () => {
   const action = { type: 'special', cardId: user.cardId, targetId: target.cardId };
   assert.deepEqual(forecast(battle, action).get(target.cardId), { damage: 4, heal: 0, shield: 0, falls: false });
   const done = act(battle, action).battle;
-  assert.deepEqual([after(done, target).health, after(done, target).statuses.rooted, after(done, user).tired, done.keepers[PLAYER].energy], [6, 1, true, 3]);
+  assert.deepEqual([after(done, target).health, after(done, target).statuses.rooted, after(done, user).tired, done.keepers[PLAYER].energy], [3, 1, true, 3]);
   assert.equal(specialBlocked(done, after(done, user)), 'tired');
   assert.equal(specialBlocked(arrange({ mine: [onTable('potkin', PLAYER, { statuses: { silenced: 1 } })], theirs: [target] }), onTable('potkin', PLAYER, { statuses: { silenced: 1 } })), 'silenced');
   assert.equal(specialBlocked(arrange({ mine: [user] }), user), 'target');
@@ -110,6 +110,17 @@ test('an area reaches the chosen creature and those beside it', () => {
   const theirs = ['mosskip', 'cindrel', 'potkin', 'cobblet'].map((id) => onTable(id, OPPONENT));
   const done = act(arrange({ mine: [user], theirs }), { type: 'special', cardId: user.cardId, targetId: theirs[1].cardId }).battle;
   assert.deepEqual(theirs.map((card) => after(done, card).health < 10), [true, true, true, false]);
+});
+
+test('the Veil gives a Keeper extra energy for creatures they lost, up to a limit', () => {
+  const battle = arrange({ theirs: ['mosskip', 'cindrel', 'potkin'].map((id) => onTable(id, OPPONENT, { health: 1 })), hand: [inHand('charm', 'loose-slates')] });
+  const hit = act(battle, { type: 'play', cardId: battle.keepers[PLAYER].hand[0].cardId }).battle;
+  assert.equal(hit.keepers[OPPONENT].table.length, 0);
+  const { battle: next, events } = act(hit, { type: 'end' });
+  assert.equal(next.keepers[OPPONENT].energy, next.keepers[OPPONENT].energyLimit + VEIL_GIFT_LIMIT);
+  assert.equal(events.find(({ type }) => type === 'turn').gift, VEIL_GIFT_LIMIT);
+  const later = act(act(next, { type: 'end' }).battle, { type: 'end' }).battle;
+  assert.equal(later.keepers[OPPONENT].energy, later.keepers[OPPONENT].energyLimit, 'only once');
 });
 
 test('a push stops a creature blocking this turn', () => {
@@ -129,12 +140,12 @@ test('statuses do what they say and wear off', () => {
 });
 
 test('shields soak up damage and do not add together, and healing stops at full health', () => {
-  const [hurt, whole] = [onTable('mosskip', PLAYER, { health: 8 }), onTable('mosskip', PLAYER, { shield: 4 })];
+  const [hurt, whole] = [onTable('mosskip', PLAYER, { health: 5 }), onTable('mosskip', PLAYER, { shield: 4 })];
   const [tea, umbrella] = [inHand('charm', 'hot-tea'), inHand('charm', 'borrowed-umbrella')];
   const battle = arrange({ mine: [hurt, whole], hand: [tea, umbrella] });
   assert.deepEqual(targetsFor(battle, tea).map(({ cardId }) => cardId), [hurt.cardId]);
   assert.deepEqual(targetsFor(battle, umbrella).map(({ cardId }) => cardId), [hurt.cardId]);
-  assert.equal(after(act(battle, { type: 'play', cardId: tea.cardId, targetId: hurt.cardId }).battle, hurt).health, 10);
+  assert.equal(after(act(battle, { type: 'play', cardId: tea.cardId, targetId: hurt.cardId }).battle, hurt).health, 7, 'it stops at its own full health');
   assert.throws(() => act(battle, { type: 'play', cardId: tea.cardId, targetId: whole.cardId }));
 });
 
@@ -185,7 +196,7 @@ test('a new player can build a full deck from the starters and the Commons', () 
   assert.deepEqual([deck[0], isOnLoan(save, 'noxling'), isOnLoan(save, 'mosskip')], ['noxling', false, true]);
   assert.ok(availableCreatures(save).length > DECK_CREATURES);
   assert.ok(!canUse(save, getCreature('tenebrick')));
-  for (const creature of CREATURES) assert.ok(creatureCost(creature) >= 2 && creatureCost(creature) <= 5, creature.id);
+  for (const creature of CREATURES) assert.ok(creatureCost(creature) >= 1 && creatureCost(creature) <= 6, creature.id);
 });
 
 test('creatures that came to the table are met win or lose, but only a win opens the next opponent', () => {

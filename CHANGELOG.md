@@ -9,7 +9,8 @@
 - Battles against six computer opponents are now a card game, which replaces the 5 × 5 grid. Build a deck of eight Relics, draw cards, spend energy, attack and block. Eight charms are new. Element advantages and passives are not in yet.
 - The Society lends you every Common and any Relic you have met, and seeing one in battle adds it to your Codex. The save format is now version 4. Version 3 saves keep their wins and lose only the chosen grid team.
 - Attack and defence now sit at the bottom of the full card, which also lists the creature's moves with their power.
-- Every creature has 10 health, and one or two attacks with a power measured against it. Each has one special move instead of two, and attributes now run from 1 to 10. The rules and checks are in `docs/BATTLE_SYSTEM.md`, and `npm run balance` runs them.
+- Each creature has its own health, from 4 to 15, and its energy cost follows. Keepers have 25 health, and a Keeper who loses creatures gets extra energy next turn.
+- Each creature has one or two attacks with a power measured against health. Each has one special move instead of two, and attributes now run from 1 to 10. The rules and checks are in `docs/BATTLE_SYSTEM.md`, and `npm run balance` runs them.
 - Compare any two discovered creatures side by side.
 
 ## 0.1.0 (unreleased)
