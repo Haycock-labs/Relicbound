@@ -7,7 +7,7 @@ Phases come from section 17 of the Master Specification.
 | 1. Foundation | Built. Needs a check on real iPhone and Android devices |
 | 2. Creature collection | Partly built |
 | 3. 3D creature foundation | Not started |
-| 4. Battle engine | Not started. Ability data is ready to be read |
+| 4. Battle engine | Playable against six computer opponents, with 2D art. See what is left below |
 | 5. Progression | Not started, apart from bond and Society rank |
 | 6. Exploration | Not started. The city map is a placeholder |
 | 7. Sanctuary | Not started. The screen is a placeholder |
@@ -17,14 +17,23 @@ Phases come from section 17 of the Master Specification.
 
 ## Left to do in Phase 2
 
-- Finished card artwork, with each creature in its habitat, for the other 27 creatures. Mosskip, Cindrel and Noxling are done. Briefs for creatures 19 to 30 are in [CREATURE_ART_BRIEFS.md](CREATURE_ART_BRIEFS.md).
+- Finished card artwork, with each creature in its habitat, for the other 23 creatures. Mosskip, Cindrel and Noxling are done. Brackenstride, Kilnmarten, Noctavane and Puddlemote have finished art but no habitat scene, so they stand on bare parchment. Briefs for creatures 19 to 30 are in [CREATURE_ART_BRIEFS.md](CREATURE_ART_BRIEFS.md).
 - The description on the card itself. Today it is in the Codex entry.
 - Distinct rarity versions of the painted card frame. Today every rarity shares one frame and is named on it.
 - Discovery details and research progress in Codex entries.
 
+## Left to do in Phase 4
+
+- Element advantages and resistance.
+- Passives. Every one is shown in the Codex as having no effect yet.
+- What accuracy and resistance do.
+- 3D creatures and their animations, once Phase 3 exists. Luke chose to build battles first, with the painted art.
+- Rewards for winning, which belong with Phase 5. Today a battle adds the creatures you face to the Codex and opens the next opponent.
+- Keeping a battle when the game is closed. Today it is lost, and nothing else is.
+
 ## Documents to write when their phase starts
 
-- `BATTLE_SYSTEM.md`, with the element matrix, before Phase 4.
+- The element matrix in [BATTLE_SYSTEM.md](BATTLE_SYSTEM.md).
 - `DATABASE_SCHEMA.md` before Phase 8. A starting sketch is in [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md).
 
 ## Known gaps

@@ -13,6 +13,7 @@ const CHOICES = [
   { key: 'motion', label: 'Motion', hint: 'Reduced turns off floating, fades and sliding.', names: { system: 'Match device', reduced: 'Reduced', full: 'Full' } },
   { key: 'textSize', label: 'Text size', names: { standard: 'Standard', large: 'Large' } },
   { key: 'ambience', label: 'Lighting effects', hint: 'Turn off to save battery.', names: { on: 'On', off: 'Off' } },
+  { key: 'battleSpeed', label: 'Battle speed', names: { normal: 'Normal', fast: 'Fast' } },
 ];
 const PREVIEW = { key: 'codexPreview', label: 'Codex preview', hint: 'For testing. Shows every creature card without changing your progress.', names: { off: 'Off', on: 'On' } };
 

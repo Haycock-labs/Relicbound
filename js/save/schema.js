@@ -4,20 +4,23 @@
  */
 import { APP_ID } from '../config.js';
 import { isCreatureId, isStarterId } from '../data/creatures.js';
+import { isOpponentId } from '../data/opponents.js';
 import { cleanText, isDayKey, isPlainObject, oneOf, toInteger, toTimestamp } from '../utils/validation.js';
 import { migrate } from './migrations.js';
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 export const MAX_NAME_LENGTH = 20;
 export const MAX_LEVEL = 50;
 export const MAX_BOND = 100;
 const MAX_OWNED = 5000;
+const MAX_BATTLE_TEAM = 5;
 
 export const SETTING_OPTIONS = Object.freeze({
   motion: ['system', 'reduced', 'full'],
   textSize: ['standard', 'large'],
   ambience: ['on', 'off'],
   codexPreview: ['off', 'on'],
+  battleSpeed: ['normal', 'fast'],
 });
 
 export function createId() {
@@ -42,6 +45,7 @@ export function createSave(now = new Date()) {
     starter: null,
     collection: { discovered: {}, owned: [], companionId: null, favourites: [] },
     progression: { xp: 0, eveningsShared: 0, lastEvening: null },
+    battles: { team: [], fought: 0, won: 0, beaten: {} },
     settings: defaultSettings(),
   };
 }
@@ -133,6 +137,17 @@ export function sanitiseSave(input, now = new Date()) {
   note('progression', save.progression.xp !== progression.xp
     || save.progression.eveningsShared !== progression.eveningsShared
     || save.progression.lastEvening !== progression.lastEvening);
+
+  const battles = section('battles');
+  const team = Array.isArray(battles.team) ? battles.team : [];
+  save.battles.team = [...new Set(team)].filter((id) => isCreatureId(id)).slice(0, MAX_BATTLE_TEAM);
+  save.battles.fought = toInteger(battles.fought);
+  save.battles.won = toInteger(battles.won, { max: save.battles.fought });
+  const beaten = isPlainObject(battles.beaten) ? battles.beaten : {};
+  for (const [id, wonAt] of Object.entries(beaten)) if (isOpponentId(id)) save.battles.beaten[id] = toTimestamp(wonAt, save.createdAt);
+  note('battles', team !== battles.team || team.length !== save.battles.team.length || beaten !== battles.beaten
+    || Object.keys(beaten).length !== Object.keys(save.battles.beaten).length
+    || save.battles.fought !== battles.fought || save.battles.won !== battles.won);
 
   const settings = section('settings');
   for (const [key, options] of Object.entries(SETTING_OPTIONS)) {

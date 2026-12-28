@@ -41,72 +41,72 @@ There are 30 creatures: 10 cute, 10 strange, 10 terrifying. The target for the f
 
 ## Attributes at level 1
 
-Leaving energy aside, a creature that can still evolve has 300 points in total, and every other creature has 360. Rarity makes no difference. The numbers have not been balanced in play.
+Every creature has 10 health. Leaving health and energy aside, a creature that can still evolve has 25 points in total, and every other creature has 30. Rarity makes no difference. [BATTLE_SYSTEM.md](BATTLE_SYSTEM.md) explains what the numbers do and how they were checked.
 
 | Name | Health | Attack | Defence | Speed | Accuracy | Resistance | Energy |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Mosskip | 62 | 38 | 60 | 42 | 44 | 54 | 4 |
-| Brackenstride | 76 | 50 | 74 | 52 | 48 | 60 | 5 |
-| Cindrel | 42 | 62 | 34 | 68 | 54 | 40 | 4 |
-| Kilnmarten | 52 | 80 | 44 | 78 | 60 | 46 | 5 |
-| Noxling | 44 | 46 | 40 | 58 | 56 | 56 | 5 |
-| Noctavane | 54 | 62 | 48 | 70 | 62 | 64 | 6 |
-| Puddlemote | 72 | 36 | 56 | 52 | 60 | 84 | 5 |
-| Wickmoth | 46 | 60 | 40 | 84 | 80 | 50 | 5 |
-| Cobblet | 82 | 52 | 92 | 20 | 50 | 64 | 3 |
-| Tramcoil | 54 | 78 | 46 | 84 | 60 | 38 | 4 |
-| Panewhorl | 70 | 38 | 88 | 22 | 64 | 78 | 5 |
-| Hushbell | 68 | 34 | 58 | 48 | 66 | 86 | 6 |
-| Tickspindle | 44 | 66 | 46 | 90 | 78 | 36 | 5 |
-| Drainmaw | 90 | 84 | 66 | 24 | 44 | 52 | 4 |
-| Clinkerjaw | 70 | 96 | 72 | 46 | 40 | 36 | 4 |
-| Marrowick | 56 | 72 | 44 | 46 | 70 | 72 | 6 |
-| Tenebrick | 96 | 74 | 90 | 16 | 38 | 46 | 4 |
-| Meridrake | 64 | 70 | 58 | 60 | 56 | 52 | 6 |
-| Potkin | 64 | 36 | 66 | 30 | 46 | 58 | 4 |
-| Topiarch | 84 | 72 | 86 | 28 | 42 | 48 | 5 |
-| Squabble | 50 | 54 | 42 | 82 | 74 | 58 | 5 |
-| Brollop | 80 | 40 | 82 | 44 | 48 | 66 | 4 |
-| Smoulderpip | 52 | 56 | 40 | 88 | 64 | 60 | 5 |
-| Latchet | 62 | 58 | 78 | 40 | 72 | 50 | 5 |
-| Trunkcall | 84 | 46 | 64 | 34 | 62 | 70 | 5 |
-| Wadelight | 56 | 52 | 44 | 54 | 90 | 64 | 6 |
-| Mildread | 78 | 58 | 52 | 34 | 56 | 82 | 5 |
-| Hackmare | 62 | 88 | 46 | 92 | 42 | 30 | 4 |
-| Gantrix | 54 | 92 | 50 | 48 | 78 | 38 | 6 |
-| Keelhaunt | 92 | 66 | 94 | 18 | 40 | 50 | 4 |
+| Mosskip | 10 | 4 | 5 | 5 | 4 | 7 | 4 |
+| Brackenstride | 10 | 5 | 7 | 6 | 5 | 7 | 5 |
+| Cindrel | 10 | 6 | 3 | 7 | 5 | 4 | 4 |
+| Kilnmarten | 10 | 7 | 4 | 8 | 8 | 3 | 5 |
+| Noxling | 10 | 5 | 4 | 6 | 6 | 4 | 5 |
+| Noctavane | 10 | 6 | 5 | 7 | 6 | 6 | 6 |
+| Puddlemote | 10 | 6 | 6 | 5 | 4 | 9 | 5 |
+| Wickmoth | 10 | 5 | 4 | 8 | 8 | 5 | 5 |
+| Cobblet | 10 | 6 | 8 | 3 | 5 | 8 | 3 |
+| Tramcoil | 10 | 6 | 5 | 8 | 7 | 4 | 4 |
+| Panewhorl | 10 | 6 | 8 | 2 | 6 | 8 | 5 |
+| Hushbell | 10 | 5 | 6 | 5 | 6 | 8 | 6 |
+| Tickspindle | 10 | 5 | 3 | 9 | 10 | 3 | 5 |
+| Drainmaw | 10 | 8 | 6 | 3 | 6 | 7 | 4 |
+| Clinkerjaw | 10 | 7 | 4 | 6 | 8 | 5 | 4 |
+| Marrowick | 10 | 8 | 6 | 4 | 5 | 7 | 6 |
+| Tenebrick | 10 | 7 | 9 | 2 | 4 | 8 | 4 |
+| Meridrake | 10 | 6 | 6 | 6 | 7 | 5 | 6 |
+| Potkin | 10 | 5 | 6 | 4 | 3 | 7 | 4 |
+| Topiarch | 10 | 7 | 7 | 4 | 6 | 6 | 5 |
+| Squabble | 10 | 6 | 5 | 8 | 6 | 5 | 5 |
+| Brollop | 10 | 5 | 8 | 5 | 4 | 8 | 4 |
+| Smoulderpip | 10 | 5 | 4 | 8 | 7 | 6 | 5 |
+| Latchet | 10 | 6 | 8 | 4 | 7 | 5 | 5 |
+| Trunkcall | 10 | 7 | 5 | 4 | 6 | 8 | 5 |
+| Wadelight | 10 | 6 | 5 | 5 | 8 | 6 | 6 |
+| Mildread | 10 | 6 | 5 | 4 | 6 | 9 | 5 |
+| Hackmare | 10 | 8 | 2 | 10 | 7 | 3 | 4 |
+| Gantrix | 10 | 8 | 4 | 5 | 9 | 4 | 6 |
+| Keelhaunt | 10 | 7 | 8 | 2 | 6 | 7 | 4 |
 
-## Abilities
+## Attacks and abilities
 
-| Name | Basic | Active | Active | Passive |
-| --- | --- | --- | --- | --- |
-| Mosskip | Spring Heel | Dewlight | Moss Wall | Soft Landing |
-| Brackenstride | Bramble Sweep | Fern Mantle | Undergrowth | Evergreen |
-| Cindrel | Spark Nip | Ember Dash | Smoke Tail | Banked Coals |
-| Kilnmarten | Spark Nip | Kiln Rush | Smoke Tail | Banked Coals |
-| Noxling | Dusk Flit | Hush Now | Lights Out | Night Eyes |
-| Noctavane | Dusk Flit | Falling Dark | Hush Now | Night Eyes |
-| Puddlemote | Splash Hello | Ripple Ward | Cool Rain | Puddle Jump |
-| Wickmoth | Glint | Lamp Dance | Light Left On | Porch Light |
-| Cobblet | Kerb Roll | Set in Stone | Make Way | Load Bearing |
-| Tramcoil | Filament | Live Wire | Tramline | Overhead Line |
-| Panewhorl | Glint | Stained Light | Leaded Shell | Coloured Shade |
-| Hushbell | Low Note | Soundless Toll | Held Breath | Quiet Room |
-| Tickspindle | Needle Step | Second Hand | Borrowed Minute | On the Hour |
-| Drainmaw | Drain Snap | Undertow | Swallow Whole | Rising Water |
-| Clinkerjaw | Grate Bite | Slag Breath | Clamp | Iron Appetite |
-| Marrowick | Cold Hand | Borrowed Breath | Snuff Out | Last Candle |
-| Tenebrick | Brick Fist | Eviction | Lock-In | Load Bearing |
-| Meridrake | Waking Strike | Fault Line | First Light | Older Than Roads |
-| Potkin | Trowel Tap | Under the Pot | Plant Ahead | Deep Roots |
-| Topiarch | Shear Claw | Hedge Maze | Hard Prune | Deep Roots |
-| Squabble | Crackle Peck | Crossed Lines | Retune | Good Reception |
-| Brollop | Drip Flick | Room Under Here | Inside Out | Waterproof |
-| Smoulderpip | Cinder Sneeze | Bellows Beat | Flue Dive | Warm Air |
-| Latchet | Key Scratch | Double-Locked | Skeleton Key | Spare Key |
-| Trunkcall | Receiver Swing | Wrong Number | Call Home | Long Distance |
-| Wadelight | Lamplit Jab | Pool of Light | Follow the Lamp | Dusk till Dawn |
-| Mildread | Damp Patch | Black Spores | Behind the Paper | Rising Damp |
-| Hackmare | Iron Hoof | Last Fare | No Return | Meter Running |
-| Gantrix | Hook Strike | Magnet On | Magnet Off | Dead Still |
-| Keelhaunt | Anchor Drag | Sunken Hull | All Hands | Waterlogged |
+| Name | Attack | Special | Passive |
+| --- | --- | --- | --- |
+| Mosskip | Spring Heel (power 3) | Dewlight (heals 3, one ally, 3 energy) | Soft Landing |
+| Brackenstride | Bramble Sweep (power 3) | Fern Mantle (shields 2, all allies, 3 energy) | Evergreen |
+| Cindrel | Spark Nip (power 2) | Ember Dash (power 4, one enemy, 2 energy) | Banked Coals |
+| Kilnmarten | Spark Nip (power 2) | Kiln Rush (power 5, one enemy, 3 energy) | Banked Coals |
+| Noxling | Dusk Flit (power 2) | Lights Out (power 2, an area, 2 energy) | Night Eyes |
+| Noctavane | Dusk Flit (power 2) | Falling Dark (power 5, one enemy, 3 energy) | Night Eyes |
+| Puddlemote | Splash Hello (power 3) | Ripple Ward (shields 3, one ally, 3 energy) | Puddle Jump |
+| Wickmoth | Glint (power 3) | Light Left On (heals 3, one ally, 3 energy) | Porch Light |
+| Cobblet | Kerb Roll (power 2) | Make Way (power 4, one enemy, 2 energy) | Load Bearing |
+| Tramcoil | Filament (power 2) | Live Wire (power 3, an area, 3 energy) | Overhead Line |
+| Panewhorl | Glint (power 3) | Stained Light (power 2, all enemies, 3 energy) | Coloured Shade |
+| Hushbell | Low Note (power 3) | Soundless Toll (heals 2, all allies, 3 energy) | Quiet Room |
+| Tickspindle | Needle Step (power 2) | Second Hand (power 4, one enemy, 2 energy) | On the Hour |
+| Drainmaw | Drain Snap (power 2) | Swallow Whole (power 5, one enemy, 3 energy) | Rising Water |
+| Clinkerjaw | Grate Bite (power 2) | Slag Breath (power 2, an area, 3 energy) | Iron Appetite |
+| Marrowick | Cold Hand (power 2) | Borrowed Breath (power 3, heals 2, one enemy, 3 energy) | Last Candle |
+| Tenebrick | Brick Fist (power 2) | Eviction (power 4, one enemy, 3 energy) | Load Bearing |
+| Meridrake | Waking Strike (power 2) | Fault Line (power 3, an area, 3 energy) | Older Than Roads |
+| Potkin | Trowel Tap (power 2) | Plant Ahead (power 4, one enemy, 2 energy) | Deep Roots |
+| Topiarch | Shear Claw (power 2) | Hard Prune (power 5, one enemy, 3 energy) | Deep Roots |
+| Squabble | Crackle Peck (power 2) | Crossed Lines (power 2, an area, 3 energy) | Good Reception |
+| Brollop | Drip Flick (power 3) | Room Under Here (shields 3, one ally, 2 energy) | Waterproof |
+| Smoulderpip | Cinder Sneeze (power 2) | Flue Dive (power 4, one enemy, 2 energy) | Warm Air |
+| Latchet | Key Scratch (power 2) | Skeleton Key (power 5, one enemy, 3 energy) | Spare Key |
+| Trunkcall | Receiver Swing (power 3) | Call Home (heals 3, one ally, 3 energy) | Long Distance |
+| Wadelight | Lamplit Jab (power 3) | Pool of Light (shields 1, heals 1, all allies, 3 energy) | Dusk till Dawn |
+| Mildread | Damp Patch (power 2) | Black Spores (power 3, an area, 3 energy) | Rising Damp |
+| Hackmare | Iron Hoof (power 2) | Last Fare (power 5, one enemy, 3 energy) | Meter Running |
+| Gantrix | Hook Strike (power 2) | Magnet Off (power 3, an area, 3 energy) | Dead Still |
+| Keelhaunt | Anchor Drag (power 2) | All Hands (power 3, an area, 3 energy) | Waterlogged |

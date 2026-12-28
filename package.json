@@ -9,6 +9,7 @@
     "start": "node tools/serve.mjs",
     "test": "node --test tests/*.test.mjs",
     "precache": "node tools/update-precache.mjs",
-    "creature-doc": "node tools/creature-doc.mjs"
+    "creature-doc": "node tools/creature-doc.mjs",
+    "balance": "node tools/battle-sim.mjs"
   }
 }

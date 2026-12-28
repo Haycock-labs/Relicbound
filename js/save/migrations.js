@@ -11,6 +11,12 @@ export const MIGRATIONS = Object.freeze({
   1: (save) => (isPlainObject(save.collection)
     ? { ...save, collection: { ...save.collection, favourites: [] } }
     : save),
+  /** Version 3 adds battles. */
+  2: (save) => ({
+    ...save,
+    battles: { team: [], fought: 0, won: 0, beaten: {} },
+    settings: isPlainObject(save.settings) ? { ...save.settings, battleSpeed: 'normal' } : save.settings,
+  }),
 });
 
 export function migrate(input, targetVersion, steps = MIGRATIONS) {

@@ -20,8 +20,8 @@
 }
 
 /* Favourites: a filled star as well as a colour */
-.card__favourite { display: inline-block; margin-left: var(--s1); color: var(--lamp); vertical-align: -3px; }
-.card__favourite .icon { width: 17px; height: 17px; fill: currentColor; }
+.card__favourite { position: absolute; left: 15%; top: 19.5%; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: rgb(5 8 16 / .8); color: var(--lamp); }
+.card__favourite .icon { width: 18px; height: 18px; fill: currentColor; }
 .favourite[aria-pressed="true"] { border-color: var(--lamp); }
 .favourite[aria-pressed="true"] .icon { color: var(--lamp); fill: currentColor; }
 
@@ -57,4 +57,5 @@
 .compare__table td:last-child .compare__track span { inset: 0 auto 0 0; }
 .compare__pair > li { padding: var(--s3); border-top: 2px solid var(--el); border-radius: var(--radius-sm); background: rgb(5 8 16 / .5); font-size: var(--text-sm); color: var(--text-soft); }
 .compare__pair h4 { color: var(--text); }
-.compare__pair small { color: var(--text-faint); font-size: var(--text-xs); }
+.compare__facts { display: flex; flex-wrap: wrap; gap: 0 var(--s3); margin-top: var(--s1); font-size: var(--text-xs); color: var(--text-faint); }
+.compare__facts .ability__power { font-size: var(--text-sm); font-weight: 600; color: var(--text); }

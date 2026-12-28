@@ -2,8 +2,14 @@
 
 ## Unreleased
 
+- The collection shows every creature on the painted card frame.
+- Painted artwork for Brackenstride, Kilnmarten, Noctavane and Puddlemote.
 - Collection: filter by rarity and role, and sort by number, name, level or rarity.
 - Favourites, marked with a star and kept in the save. The save format is now version 2, and version 1 saves are upgraded when opened.
+- Battles against six computer opponents on a 5 × 5 grid, with a team of up to five, movement, attacks, special moves, guarding and swapping. Element advantages and passives are not in yet.
+- The Society lends you any Relic you have met, and facing one in battle adds it to your Codex. The save format is now version 3.
+- Attack and defence now sit at the bottom of the full card, which also lists the creature's moves with their power.
+- Every creature has 10 health, and one or two attacks with a power measured against it. Each has one special move instead of two, and attributes now run from 1 to 10. The rules and checks are in `docs/BATTLE_SYSTEM.md`, and `npm run balance` runs them.
 - Compare any two discovered creatures side by side.
 
 ## 0.1.0 (unreleased)
@@ -12,7 +18,7 @@ First playable milestone.
 
 - 12 more creatures with placeholder artwork and 47 more abilities, which completes the first roster of 30: 10 cute, 10 strange and 10 terrifying. Potkin evolves into Topiarch. Art briefs are in `docs/CREATURE_ART_BRIEFS.md`.
 - App shell with loading screen, main menu, six-stop navigation and settings, for portrait and landscape.
-- 18 original creatures 15 of them still with placeholder artwork, 64 data-driven abilities and six districts.
+- 18 original creatures, 15 of them still with placeholder artwork, 64 data-driven abilities and six districts.
 - Starter selection with Mosskip, Cindrel and Noxling.
 - Painted artwork for the three starters, and a painted frame for the full card in each discovered Codex entry.
 - Card collection with search, element and status filters, and Codex entries for discovered and undiscovered creatures.
